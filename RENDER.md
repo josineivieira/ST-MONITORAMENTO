@@ -16,7 +16,7 @@ Check como `/api/health`. Serviço e banco devem ficar na mesma região.
 | TZ | America/Sao_Paulo (ajuste ao fuso da operação) |
 | ADMIN_NAME | Nome do primeiro gestor |
 | ADMIN_USERNAME | Usuário do primeiro gestor, sem espaços |
-| ADMIN_PASSWORD | Senha exclusiva de 10 a 128 caracteres |
+| ADMIN_PASSWORD | Senha exclusiva de 5 a 128 caracteres |
 
 O primeiro gestor é criado somente quando o banco ainda não tem usuários. Essas
 variáveis não alteram contas existentes. Após o primeiro acesso, remova

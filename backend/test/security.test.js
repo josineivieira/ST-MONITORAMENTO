@@ -31,7 +31,8 @@ test('login, permissões, sessões e travas de operação no servidor', async t 
   assert.equal((await request('/api/live')).status,401);
   assert.equal((await request('/api/report')).status,401);
   assert.equal((await request('/api/auth/status')).data.setupRequired,true);
-  const password='UmaSenhaForte123!';
+  assert.equal((await request('/api/auth/setup','POST',{name:'Gestor teste',username:'gestor',password:'1234'})).status,400);
+  const password='12345';
   const setup=await request('/api/auth/setup','POST',{name:'Gestor teste',username:'gestor',password},admin);
   assert.equal(setup.status,201);assert.equal(setup.data.user.role,'gestor');
   assert.equal((await request('/api/report?date=2026-02-30','GET',undefined,admin)).status,400);

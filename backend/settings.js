@@ -145,7 +145,7 @@ module.exports=function installSettings(app,db,{nowISO,assignments}){
     if(old.id===req.user.id&&(!b.active||b.role!=='gestor'))throw error(409,'Mantenha seu próprio acesso de gestor ativo.');
     if(old.role==='gestor'&&(!b.active||b.role!=='gestor')&&q("SELECT COUNT(*) n FROM users WHERE role='gestor' AND active=1 AND id<>?").get(old.id).n===0)throw error(409,'É necessário manter pelo menos um gestor ativo.');
     if(!b.active&&q("SELECT id FROM loadings WHERE conferente_user_id=? AND status IN ('loading','stopped') LIMIT 1").get(old.id))throw error(409,'Encerre ou cancele as operações deste usuário antes de desativá-lo.');
-    if(b.password!==undefined&&b.password!==''&&(typeof b.password!=='string'||b.password.length<10||b.password.length>128))throw error(400,'A nova senha deve ter de 10 a 128 caracteres.');
+    if(b.password!==undefined&&b.password!==''&&(typeof b.password!=='string'||b.password.length<5||b.password.length>128))throw error(400,'A nova senha deve ter de 5 a 128 caracteres.');
     q('UPDATE users SET name=?,username=?,role=?,active=? WHERE id=?').run(b.name.trim(),b.username.toLowerCase(),b.role,b.active?1:0,old.id);
     if(b.password){const salt=crypto.randomBytes(16).toString('hex'),hash=salt+':'+crypto.scryptSync(b.password,salt,64).toString('hex');q('UPDATE users SET password_hash=? WHERE id=?').run(hash,old.id);}
     if(b.password||old.role!==b.role||old.username!==b.username.toLowerCase()||!b.active)q('DELETE FROM sessions WHERE user_id=?').run(old.id);

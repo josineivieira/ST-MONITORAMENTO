@@ -18,15 +18,15 @@ test('gestor inicial pelo ambiente e senha preservada no reinício',async()=>{
     });
     return {base,stop:async()=>{child.kill();await once(child,'exit');}};
   }
-  const first=await start('SenhaInicial123!');
+  const first=await start('12345');
   try{
     assert.equal((await fetch(first.base+'/api/health')).status,200);
     assert.equal((await (await fetch(first.base+'/api/auth/status')).json()).setupRequired,false);
-    assert.equal((await fetch(first.base+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'gestor',password:'SenhaInicial123!'})})).status,200);
+    assert.equal((await fetch(first.base+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'gestor',password:'12345'})})).status,200);
   }finally{await first.stop();}
   const second=await start('OutraSenha123!');
   try{
-    assert.equal((await fetch(second.base+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'gestor',password:'SenhaInicial123!'})})).status,200);
+    assert.equal((await fetch(second.base+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'gestor',password:'12345'})})).status,200);
     assert.equal((await fetch(second.base+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'gestor',password:'OutraSenha123!'})})).status,401);
   }finally{await second.stop();}
 });

@@ -178,7 +178,7 @@
         <label>Nome<input id="user-name" required minlength="2" maxlength="100" autocomplete="off"></label>
         <label>Usuário<input id="user-username" required minlength="3" maxlength="64" pattern="[a-zA-Z0-9._\-]+" autocomplete="off" autocapitalize="none"></label>
         <label>Perfil<select id="user-role"><option value="conferente">Conferente</option><option value="gestor">Gestor</option></select></label>
-        <label>Senha inicial<input id="user-password" type="password" required minlength="10" maxlength="128" autocomplete="new-password"></label>
+        <label>Senha inicial<input id="user-password" type="password" required minlength="5" maxlength="128" autocomplete="new-password"></label>
         <button class="btn primary" type="submit">Criar acesso</button><p id="user-msg" role="status" class="msg"></p>
       </form><p id="users-result" class="muted"></p><div id="user-list" class="organized-user-list"></div>
   </section>
@@ -189,9 +189,9 @@
     <h2>Minha conta</h2><p id="account-identity" class="muted"></p>
     <form id="form-password" class="card account-form"><h3>Alterar senha</h3>
       <label>Senha atual<input type="password" id="password-current" autocomplete="current-password" required maxlength="128"></label>
-      <label>Nova senha<input type="password" id="password-new" autocomplete="new-password" required minlength="10" maxlength="128"></label>
-      <label>Confirme a nova senha<input type="password" id="password-confirm" autocomplete="new-password" required minlength="10" maxlength="128"></label>
-      <p class="muted">Use pelo menos 10 caracteres.</p><button class="btn primary" type="submit">Salvar senha</button><p id="password-msg" role="status" class="msg"></p>
+      <label>Nova senha<input type="password" id="password-new" autocomplete="new-password" required minlength="5" maxlength="128"></label>
+      <label>Confirme a nova senha<input type="password" id="password-confirm" autocomplete="new-password" required minlength="5" maxlength="128"></label>
+      <p class="muted">Use pelo menos 5 caracteres.</p><button class="btn primary" type="submit">Salvar senha</button><p id="password-msg" role="status" class="msg"></p>
     </form>
 
   </section>

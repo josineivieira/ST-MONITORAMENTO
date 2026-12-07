@@ -29,7 +29,7 @@ module.exports = function installAuth(app, db) {
   const q = sql => db.prepare(sql);
   if(!q('SELECT id FROM users LIMIT 1').get()&&process.env.ADMIN_USERNAME){
     const initial={name:process.env.ADMIN_NAME||'Gestor',username:process.env.ADMIN_USERNAME,password:process.env.ADMIN_PASSWORD};
-    if(!validateUser(initial))throw new Error('Confira ADMIN_NAME, ADMIN_USERNAME e ADMIN_PASSWORD (senha de 10 a 128 caracteres).');
+    if(!validateUser(initial))throw new Error('Confira ADMIN_NAME, ADMIN_USERNAME e ADMIN_PASSWORD (senha de 5 a 128 caracteres).');
     const salt=crypto.randomBytes(16).toString('hex');
     const hash=`${salt}:${crypto.scryptSync(initial.password,salt,64).toString('hex')}`;
     q("INSERT INTO users(name,username,password_hash,role) VALUES (?,?,?,'gestor')").run(initial.name.trim(),initial.username.toLowerCase(),hash);
@@ -49,7 +49,7 @@ module.exports = function installAuth(app, db) {
   function validateUser(b) {
     return typeof b.name === 'string' && b.name.trim().length >= 2 && b.name.length <= 100 &&
       typeof b.username === 'string' && /^[a-zA-Z0-9._-]{3,64}$/.test(b.username) &&
-      typeof b.password === 'string' && b.password.length >= 10 && b.password.length <= 128;
+      typeof b.password === 'string' && b.password.length >= 5 && b.password.length <= 128;
   }
   function local(req) { return ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress); }
   const manager = (req, res, next) => req.user?.role === 'gestor' ? next() : res.status(403).json({ error: 'Somente o gestor pode realizar esta ação.' });
@@ -77,7 +77,7 @@ module.exports = function installAuth(app, db) {
     if (!local(req)) return res.status(403).json({ error: 'Crie o primeiro gestor pelo computador do servidor (localhost).' });
     if (q('SELECT id FROM users LIMIT 1').get()) return res.status(409).json({ error: 'O gestor inicial já foi criado. Entre com sua conta.' });
     const b = req.body || {};
-    if (!validateUser(b)) return res.status(400).json({ error: 'Informe nome, usuário com 3 a 64 letras/números e senha de 10 a 128 caracteres.' });
+    if (!validateUser(b)) return res.status(400).json({ error: 'Informe nome, usuário com 3 a 64 letras/números e senha de 5 a 128 caracteres.' });
     const hash = await hashPassword(b.password);
     // Revalida após o cálculo da senha para impedir dois cadastros iniciais simultâneos.
     if (q('SELECT id FROM users LIMIT 1').get()) return res.status(409).json({ error: 'O gestor inicial já foi criado.' });
@@ -114,7 +114,7 @@ module.exports = function installAuth(app, db) {
   });
   app.post('/api/auth/password', wrap(async (req, res) => {
     const b=req.body || {};
-    if (typeof b.current !== 'string' || b.current.length>128 || typeof b.password !== 'string' || b.password.length<10 || b.password.length>128) return res.status(400).json({ error: 'A nova senha deve ter de 10 a 128 caracteres.' });
+    if (typeof b.current !== 'string' || b.current.length>128 || typeof b.password !== 'string' || b.password.length<5 || b.password.length>128) return res.status(400).json({ error: 'A nova senha deve ter de 5 a 128 caracteres.' });
     const user=q('SELECT * FROM users WHERE id=?').get(req.user.id);
     if (!await matches(b.current,user.password_hash)) return res.status(400).json({ error: 'Senha atual incorreta.' });
     const nextHash=await hashPassword(b.password);
@@ -126,7 +126,7 @@ module.exports = function installAuth(app, db) {
   app.get('/api/users', manager, (_req,res)=>res.json(q('SELECT id,name,username,role,active FROM users ORDER BY name').all().map(u=>({...safe(u),open_shifts:q("SELECT COUNT(*) n FROM shift_conferentes sc JOIN shifts s ON s.id=sc.shift_id WHERE sc.user_id=? AND s.status='open'").get(u.id).n}))));
   app.post('/api/users', manager, wrap(async (req,res)=>{
     const b=req.body || {};
-    if(!validateUser(b) || !['gestor','conferente'].includes(b.role)) return res.status(400).json({error:'Confira nome, usuário, perfil e senha (mínimo 10 caracteres).'});
+    if(!validateUser(b) || !['gestor','conferente'].includes(b.role)) return res.status(400).json({error:'Confira nome, usuário, perfil e senha (mínimo 5 caracteres).'});
     const hash=await hashPassword(b.password);
     if(q('SELECT id FROM users WHERE username=?').get(b.username.toLowerCase())) return res.status(409).json({error:'Este usuário já existe.'});
     const r=q('INSERT INTO users(name,username,password_hash,role) VALUES (?,?,?,?)').run(b.name.trim(),b.username.toLowerCase(),hash,b.role);
