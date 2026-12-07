@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Relatório Diário de Acompanhamento Operacional</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23f2a600%27/%3E%3Cpath d=%27M10 8v16l14-8z%27 fill=%27%23182129%27/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0d2038">
+<link rel="stylesheet" href="styles.css?v=11">
+<link rel="stylesheet" href="professional.css?v=14">
+<link rel="stylesheet" href="reports.css?v=21">
+<link rel="stylesheet" href="live-dashboard.css?v=27">
+<link rel="stylesheet" href="compact.css?v=28">
+<link rel="stylesheet" href="settings.css?v=32">
+<link rel="stylesheet" href="screen-builder.css?v=36">
+</head>
+<body>
+<section id="auth-screen" class="auth-screen">
+  <div class="auth-brand"><img src="assets/st-logo.png" alt="ST Serviços de Logística" width="126" height="90"><span>Relatório Diário de Acompanhamento Operacional</span></div>
+  <div class="auth-card">
+    <span class="eyebrow">CONTROLE DE CARREGAMENTO</span>
+    <h1 id="auth-title">Acesse sua operação</h1>
+    <p id="auth-description">Entre para acompanhar os carregamentos, registrar a equipe e analisar os resultados.</p>
+    <form id="form-auth">
+      <label id="auth-name-label" hidden>Seu nome<input id="auth-name" autocomplete="name" maxlength="100"></label>
+      <label>Usuário<input id="auth-username" autocomplete="username" required minlength="3" maxlength="64" pattern="[a-zA-Z0-9._\-]+" autocapitalize="none" spellcheck="false"></label>
+      <label>Senha<input id="auth-password" type="password" autocomplete="current-password" required maxlength="128"></label>
+      <label id="auth-confirm-label" hidden>Confirme sua senha<input id="auth-confirm" type="password" autocomplete="new-password" maxlength="128"></label>
+      <p id="auth-msg" role="alert" class="msg err"></p>
+      <button id="auth-submit" type="submit" class="btn primary big" disabled>Carregando…</button>
+    </form>
+    <p class="auth-foot">Acesso individual para gestores e conferentes.</p>
+  </div>
+  <p class="auth-caption">ST Serviços de Logística</p>
+</section>
+<div id="workspace" hidden>
+<div class="app-header"><header class="top">
+  <div class="header-brand"><span class="compact-brand-name">ST Logística</span>
+    <img class="company-logo" src="assets/st-logo.png" alt="ST Serviços de Logística" width="116" height="82">
+    <div class="header-product"><span class="product-label">ST SERVIÇOS DE LOGÍSTICA</span><h1 class="system-title">Relatório Diário de Acompanhamento Operacional</h1><p id="live-status">Acompanhamento da operação em tempo real</p></div>
+  </div>
+  <div class="session-info"><div class="session-user"><span id="session-avatar" aria-hidden="true"></span><div class="session-identity"><span id="session-name"></span><span id="session-role"></span></div></div><span class="clock" id="clock" aria-label="Horário atual">--:--</span><button id="logout" class="btn" title="Sair do sistema" aria-label="Sair do sistema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 5H5v14h4M13 8l4 4-4 4M8 12h12"/></svg><span>Sair</span></button></div>
+</header>
+
+<nav class="tabs" aria-label="Áreas do sistema">
+  <div class="nav-group"><span id="nav-operation-label">Operação</span><div><button class="tab active" data-tab="live" data-gestor>Ao vivo</button><button class="tab" data-conferente data-tab="conferente">Operação</button><button class="tab" data-conferente data-tab="shift" id="shift-tab-label">Turnos</button></div></div>
+  <div class="nav-group" data-gestor><span>Análise</span><div><button class="tab" data-tab="report" data-gestor>Relatório diário</button><button class="tab" data-tab="management" data-gestor>Gerencial</button></div></div>
+  <div class="nav-group"><span>Equipe e acesso</span><div><button class="tab" data-tab="users" data-gestor>Equipe e acessos</button><button class="tab" data-tab="catalogs" data-gestor>Cadastros</button><button class="tab" data-tab="administration" data-gestor>Administração</button><button class="tab" data-tab="settings" data-gestor>Configurações</button><button class="tab" data-tab="custom" data-gestor hidden>Telas</button><button class="tab" data-tab="account">Minha conta</button></div></div>
+</nav></div>
+
+<main>
+  <!-- ============ AO VIVO ============ -->
+  <section id="tab-live" class="panel active" data-gestor>
+    <header class="live-hero">
+      <div><span class="live-eyebrow"><i></i> MONITORAMENTO OPERACIONAL</span><h2>Panorama da operação</h2><p>Carregamentos, equipe e paradas do dia.</p></div>
+      <div class="live-hero-meta"><span id="live-date">Hoje</span><div class="live-sync"><i></i><span id="live-updated">Conectando à operação…</span></div><span>Atualização automática a cada 15 segundos</span></div>
+    </header>
+    <div id="live-error" class="live-error" role="alert" hidden></div>
+    <div id="live-kpis" class="live-metrics"></div><div id="live-situation" class="live-situation" role="status"></div>
+    <div class="live-toolbar">
+      <div class="live-view-tabs" id="live-status-tabs" aria-label="Filtrar veículos por situação"><button class="selected" data-live-view="all" aria-pressed="true">Todos <span id="live-count-all">0</span></button><button data-live-view="stopped" aria-pressed="false">Parados <span id="live-count-stopped">0</span></button><button data-live-view="loading" aria-pressed="false">Em operação <span id="live-count-loading">0</span></button></div>
+      <div class="live-filter-controls"><label class="sr-only" for="live-unit">Filtrar unidade</label><select id="live-unit"><option value="">Todas as unidades</option></select><label class="sr-only" for="live-search">Buscar veículo, produto, doca ou conferente</label><input type="search" id="live-search" placeholder="Buscar veículo, doca ou conferente"><button class="live-refresh" id="live-refresh" aria-label="Atualizar painel" title="Atualizar painel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 3M18 17a7 7 0 0 1-12 1l-2-3"/></svg></button></div>
+    </div>
+    <div class="live-content-layout"><div class="live-primary"><div class="live-results-heading"><div><h3>Operações em andamento</h3><p id="live-filter-note">Visão de hoje</p></div><span id="live-results-count"></span></div><div id="live-empty" class="live-empty" hidden></div><div id="live-list"></div></div><aside id="live-aside" class="live-aside" aria-label="Atenção e visão por unidade"></aside></div>
+  </section>
+
+  <!-- ============ ABRIR TURNO ============ -->
+  <section id="tab-shift" class="panel" data-conferente>
+    <div class="section-heading"><div><h2 id="shifts-heading">Organização dos turnos</h2><p id="shifts-description" class="muted">Defina os turnos, vincule os conferentes e acompanhe o efetivo. Os acessos são cadastrados em Equipe e acessos.</p></div><button id="toggle-shift" class="btn primary" aria-expanded="false">＋ Novo turno</button></div>
+    <div class="card organized-filters"><label>Data<input type="date" id="shifts-date"></label><label>Unidade<select id="shifts-unit"><option value="">Todas</option></select></label><label>Situação<select id="shifts-status"><option value="open">Abertos</option><option value="closed">Encerrados</option><option value="">Todos</option></select></label><label data-gestor>Conferente vinculado<select id="shifts-conferente"><option value="">Todos</option></select></label></div><div id="shifts-overview" class="organization-stats"></div>
+    <form id="form-shift" class="card shift-opening" hidden><h3>Dados do turno</h3><p class="muted">Preencha a unidade, o cliente e o turno.</p><div class="shift-basics">
+      <label>Data <input type="date" id="f-date" required></label>
+      <label>Cliente
+        <select id="f-client" required></select>
+      </label>
+      <label>Unidade
+        <select id="f-unit" required></select>
+      </label>
+      <label>Turno
+        <select id="f-shift" required><option value="">Selecione o turno</option>
+          <option>Comercial</option><option>2º Turno</option><option>3º Turno</option>
+        </select>
+      </label>
+      </div><details class="shift-options" open><summary>Jornada e meta</summary><label>Líder operacional (opcional) <input id="f-supervisor" placeholder="nome (opcional)"></label>
+      <div class="grid2">
+        <label>Início da jornada <input type="time" id="f-start"></label>
+        <label>Término da jornada <input type="time" id="f-end"></label>
+      </div>
+      <label>Meta de veículos do turno <input type="number" id="f-meta" min="0" value="0"></label>
+      </details><fieldset class="assignment-fieldset" data-gestor><legend>Conferentes vinculados</legend><p class="muted">Selecione os acessos que poderão operar este turno. Este vínculo não substitui o efetivo previsto e presente.</p><div id="new-shift-team" class="assignment-choices"></div></fieldset><button class="btn primary big" type="submit">Abrir turno e informar equipe</button>
+    </form>
+
+    <div id="shift-msg" class="msg" role="status"></div>
+    <h3 id="shifts-title">Turnos do dia</h3>
+    <div id="shift-list"></div>
+  </section>
+
+  <section id="tab-conferente" class="panel" data-conferente>
+    <div class="section-heading"><div><h2>Operação do turno</h2><p id="operation-description" class="muted">Escolha um turno vinculado e registre carregamentos e paradas.</p></div></div><h3 id="shift-picker-title">Escolha o turno</h3>
+    <select id="l-shift" hidden aria-label="Turno selecionado"></select>
+    <div id="shift-picker" class="shift-picker"></div><div id="operation-context"></div>
+    <button id="toggle-loading" class="btn primary big new-loading" aria-expanded="false">＋ Nova operação</button>
+    <form id="form-loading" class="card" hidden><label>Tipo de serviço<select id="l-service" required></select><span class="field-help">Ovação: carregamento · Desova: descarregamento</span></label>
+      <label>Nº do contêiner ou placa da carreta <input id="l-vehicle" required placeholder="ex.: ABCD1234567"></label>
+      <div class="grid2">
+        <label>Tipo
+          <select id="l-type" hidden><option>Contêiner</option><option>Carreta</option></select><span class="type-picker"><button type="button" class="btn selected" data-type="Contêiner">Contêiner</button><button type="button" class="btn" data-type="Carreta">Carreta</button></span>
+        </label>
+        <label>Doca <input id="l-dock" required maxlength="80" placeholder="nº da doca"></label>
+      </div>
+      <label>Responsável pelo registro <input id="l-conferente" readonly aria-readonly="true"><span class="field-help">Identificado pelo seu login.</span></label>
+      <label>Produto <input id="l-product" required maxlength="200" placeholder="Informe o produto"></label>
+      <div class="grid2">
+        <label>Qtd. prevista <input type="number" id="l-qty" required min="1" step="1" placeholder="Quantidade"></label>
+        <label>Pessoas na operação <input type="number" id="l-people" required min="1" step="1" value="1"></label>
+      </div>
+      <label>Pessoas da equipe da operação (opcional)<input id="l-crew" placeholder="Quem está neste veículo"></label>
+      <button class="btn success big" type="submit">Iniciar operação</button>
+    </form>
+    <div id="loading-msg" class="msg" role="status"></div><p id="loading-capacity" class="capacity-note" role="status"></p><h3>Operações deste turno</h3><div id="conferente-loadings" class="loading-grid"></div>
+  </section>
+
+  <!-- ============ RELATÓRIO ============ -->
+  <section id="tab-report" class="panel" data-gestor>
+    <h2 class="sr-only">Relatório do dia</h2>
+    <div class="row">
+      <label>Dia do relatório <input type="date" id="r-date"></label><label>Empresa<select id="r-client"><option value="">Todas as empresas</option></select></label><label>Unidade<select id="r-unit"><option value="">Todas as unidades</option></select></label><button class="btn" id="report-today">Hoje</button><button class="btn" id="report-yesterday">Ontem</button>
+      <button class="btn primary" id="btn-report">Card para o cliente</button>
+      
+    </div>
+    <details class="report-observation"><summary>Adicionar observações ao resumo</summary><label>Relato complementar do dia<textarea id="r-note" rows="3" maxlength="3000" placeholder="Ex.: atraso na chegada dos veículos, alinhamentos com o cliente ou providências tomadas."></textarea></label><p class="muted">Este texto entra no resumo para copiar. Não é salvo no banco.</p></details>
+    <div id="report-out"></div>
+
+  </section>
+
+  <!-- ============ CADASTROS ============ -->
+  <section id="tab-catalogs" class="panel" data-gestor>
+    <div class="section-heading"><div><h2>Cadastros operacionais</h2><p class="muted">Empresas, unidades e motivos de parada usados pela equipe.</p></div></div>
+    <div class="catalog-layout">
+      <section class="card catalog-card"><header><h3>Empresas</h3><p>Clientes atendidos nas operações.</p></header><form id="form-client" class="catalog-add"><label>Nome da empresa<input id="new-client" required maxlength="100" placeholder="Ex.: TCL SEMP"></label><button class="btn primary" id="add-client" type="submit">Cadastrar empresa</button></form><ul id="list-clients" class="list catalog-list"></ul></section>
+      <section class="card catalog-card"><header><h3>Unidades</h3><p>Locais onde os turnos são realizados.</p></header><form id="form-unit" class="catalog-add"><label>Nome da unidade<input id="new-unit" required maxlength="100" placeholder="Ex.: CD Tucunaré"></label><button class="btn primary" id="add-unit" type="submit">Cadastrar unidade</button></form><ul id="list-units" class="list catalog-list"></ul></section>
+    </div>
+    <section class="card catalog-card service-catalog"><header><div><h3>Tipos de serviço</h3><p>Ovação é carregamento. Desova é descarregamento. Cadastre os demais serviços conforme a operação.</p></div></header><form id="form-service" class="catalog-add"><label>Nome do serviço<input id="new-service" required maxlength="80" placeholder="Ex.: Separação de produtos"></label><button class="btn primary" type="submit">Cadastrar serviço</button></form><ul id="list-services" class="list catalog-list"></ul></section>
+    <section class="card catalog-card cause-catalog"><header><div><h3>Causas de paralisação</h3><p>Os códigos 01–25 continuam disponíveis. Novas causas recebem o próximo código automaticamente.</p></div><button class="btn primary" id="toggle-cause" aria-expanded="false">Nova causa</button></header>
+      <form id="form-cause" class="cause-form" hidden><h4>Cadastrar motivo de parada</h4><div class="grid2"><label>Motivo<input id="cause-label" required maxlength="160" placeholder="Ex.: Aguardando inspeção do cliente"></label><label>Grupo<select id="cause-group" required><option value="">Selecione</option><option>Equipamentos</option><option>Armazém e produtos</option><option>Transporte</option><option>Processos</option><option>Mão de obra</option><option>Segurança</option><option>Outras</option></select></label></div><p class="muted">O grupo define como a parada será classificada nos relatórios.</p><button class="btn primary" type="submit">Salvar causa</button><p id="cause-message" class="msg" role="status"></p></form>
+      <div class="catalog-search"><label>Buscar causa<input id="cause-search" type="search" placeholder="Digite o código ou motivo"></label><span id="cause-count"></span></div><div id="cause-table" class="table-scroll"></div>
+    </section>
+  </section>
+  <section id="tab-management" class="panel" data-gestor>
+    <div class="management-heading"><div><h2>Visão gerencial</h2><p class="muted">Acompanhe a produção, identifique as paradas e organize as ações da equipe.</p></div><div class="row"><button class="btn primary" id="mg-summary">Resumo executivo</button><button class="btn" id="mg-daily">Relatório do dia</button><button class="btn" id="mg-csv">Exportar CSV</button><button class="btn" id="mg-print">Imprimir</button></div></div>
+    <form id="management-filters" class="card management-filters">
+      <label>De<input type="date" id="mg-from" required></label><label>Até<input type="date" id="mg-to" required></label>
+      <label>Unidade<select id="mg-unit"><option value="">Todas</option></select></label>
+      <label>Empresa<select id="mg-client"><option value="">Todas as empresas</option></select></label>
+      <label>Turno<select id="mg-shift"><option value="">Todos</option></select></label>
+      <button class="btn primary" type="submit">Aplicar filtros</button>
+      <div class="row period-shortcuts"><button class="btn" type="button" data-mg-days="1">Hoje</button><button class="btn" type="button" data-mg-days="7">Últimos 7 dias</button><button class="btn" type="button" data-mg-days="30">Últimos 30 dias</button><span class="muted">Até 93 dias por consulta.</span></div>
+    </form>
+    <p id="mg-message" role="status" class="msg"></p><div id="management-out"></div>
+    <section class="action-section"><div class="row between"><div><h3>Plano de ação</h3><p class="muted">Acompanhamento dos compromissos da gerência. Ações da unidade e corporativas, de todos os períodos.</p></div><button id="action-toggle" class="btn primary" aria-expanded="false">＋ Nova ação</button></div>
+      <form id="form-action" class="card" hidden>
+        <label>Ação<input id="action-title" required minlength="2" maxlength="200" placeholder="O que será corrigido ou verificado?"></label>
+        <div class="grid2"><label>Responsável<input id="action-owner" required minlength="2" maxlength="200" placeholder="Pessoa ou área responsável"></label><label>Prazo<input type="date" id="action-due" required></label></div>
+        <div class="grid2"><label>Unidade<select id="action-unit"><option value="">Todas / corporativa</option></select></label><label>Causa relacionada<select id="action-cause"><option value="">Sem causa específica</option></select></label></div>
+        <label>Observações<textarea id="action-notes" rows="3" maxlength="2000" placeholder="Evidência ou próximo passo esperado"></textarea></label>
+        <button class="btn primary" type="submit">Salvar ação</button><p id="action-message" role="status" class="msg"></p>
+      </form><div id="action-list"></div>
+    </section>
+    <details class="card management-method"><summary>Como ler estes indicadores</summary><p>O período considera a data de abertura do turno. Carregamentos e paradas são atribuídos ao turno de origem, inclusive quando terminam no dia seguinte.</p><p>Tempo parado é medido em minutos. Impacto na equipe é medido em min-pessoa: minutos da parada × pessoas afetadas. Paradas ainda abertas são apresentadas como valor em andamento, fora do consolidado. Tempo parado soma intervalos por veículo, podendo ter simultaneidade.</p><p>Capacidade de referência = presentes × jornada completa do turno; jornada ausente usa 8 horas. Capacidade da equipe = minutos da jornada × pessoas presentes. Em turnos abertos, a capacidade inclui a jornada inteira, portanto o indicador ainda é parcial. Produtos de naturezas diferentes não representam esforço equivalente.</p><p>Efetivo no período representa pessoas por turno, não pessoas únicas. Faltas são somadas por função, sem compensar uma função em falta com outra excedente. Cumprimento da meta usa somente turnos com meta positiva. Sem denominador, o indicador aparece como “—”.</p><p>A classificação segue o grupo cadastrado para a causa. Grupo Mão de obra: perdas de equipe. Código 24: não identificada. Demais grupos: processos. Os apontamentos indicam onde as perdas foram registradas; não demonstram, isoladamente, a causa de uma meta não atingida. O período anterior tem a mesma quantidade de dias; diferenças de volume e perfil da carga devem ser consideradas.</p></details>
+  </section>
+
+  <section id="tab-users" class="panel" data-gestor>
+    <div class="section-heading"><div><h2>Equipe e acessos</h2><p class="muted">Um cadastro por acesso. O perfil define as permissões; o vínculo no turno define onde o conferente trabalha.</p></div><button class="btn primary" id="toggle-user" aria-expanded="false">＋ Cadastrar acesso</button></div>
+    <div class="role-guide"><div><strong>Gestor</strong><span>Acompanha todos os turnos, os acessos e os resultados.</span></div><div><strong>Conferente</strong><span>Abre seu próprio turno, informa o efetivo e registra a operação.</span></div></div>
+    <div id="users-overview" class="organization-stats"></div>
+    <div class="card organized-filters"><label>Buscar pessoa ou usuário<input id="users-search" type="search" placeholder="Nome ou usuário"></label><label>Perfil<select id="users-role"><option value="">Todos os perfis</option><option value="conferente">Conferentes</option><option value="gestor">Gestores</option></select></label><label>Acesso<select id="users-status"><option value="active">Ativos</option><option value="inactive">Desativados</option><option value="">Todos</option></select></label></div>
+      <form id="form-user" class="card account-form" hidden><h3>Cadastrar acesso</h3>
+        <label>Nome<input id="user-name" required minlength="2" maxlength="100" autocomplete="off"></label>
+        <label>Usuário<input id="user-username" required minlength="3" maxlength="64" pattern="[a-zA-Z0-9._\-]+" autocomplete="off" autocapitalize="none"></label>
+        <label>Perfil<select id="user-role"><option value="conferente">Conferente</option><option value="gestor">Gestor</option></select></label>
+        <label>Senha inicial<input id="user-password" type="password" required minlength="10" maxlength="128" autocomplete="new-password"></label>
+        <button class="btn primary" type="submit">Criar acesso</button><p id="user-msg" role="status" class="msg"></p>
+      </form><p id="users-result" class="muted"></p><div id="user-list" class="organized-user-list"></div>
+  </section>
+  <section id="tab-settings" class="panel" data-gestor><div class="section-heading"><div><h2>Configurações</h2><p class="muted">Aparência, organização das telas e criação de formulários personalizados.</p></div></div><p id="settings-message" class="msg" role="status"></p><div class="settings-layout"><nav id="settings-nav" aria-label="Configurações visuais"><button data-settings-area="layout" class="selected">Layout e telas</button><button data-settings-area="screens">Criar novas telas</button><button data-settings-area="general">Identidade e regras</button></nav><div id="settings-content"></div></div></section>
+  <section id="tab-administration" class="panel" data-gestor><div class="section-heading"><div><h2>Administração de registros</h2><p class="muted">Correções de dados, acessos, cancelamentos e exclusões.</p></div></div><div class="settings-layout"><nav id="admin-records-nav" aria-label="Administração"><button data-settings-area="operations">Operações e paradas</button><button data-settings-area="shifts">Turnos e efetivo</button><button data-settings-area="catalogs">Cadastros</button><button data-settings-area="users">Acessos e senhas</button><button data-settings-area="audit">Registro de alterações</button></nav><div id="admin-records-content"></div></div></section>
+  <section id="tab-custom" class="panel" data-gestor><div class="section-heading"><div><h2>Telas personalizadas</h2><p class="muted">Páginas, formulários e painéis publicados pelo gestor.</p></div></div><div id="custom-content"></div></section>
+  <section id="tab-account" class="panel">
+    <h2>Minha conta</h2><p id="account-identity" class="muted"></p>
+    <form id="form-password" class="card account-form"><h3>Alterar senha</h3>
+      <label>Senha atual<input type="password" id="password-current" autocomplete="current-password" required maxlength="128"></label>
+      <label>Nova senha<input type="password" id="password-new" autocomplete="new-password" required minlength="10" maxlength="128"></label>
+      <label>Confirme a nova senha<input type="password" id="password-confirm" autocomplete="new-password" required minlength="10" maxlength="128"></label>
+      <p class="muted">Use pelo menos 10 caracteres.</p><button class="btn primary" type="submit">Salvar senha</button><p id="password-msg" role="status" class="msg"></p>
+    </form>
+
+  </section>
+</main>
+
+<!-- Modal de parada: só tocar no código e no nº de pessoas -->
+<div id="stop-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="stop-title" hidden>
+  <div class="modal-card">
+    <h3 id="stop-title">Por que parou? <span id="stop-vehicle"></span></h3>
+    <div id="stop-groups"></div>
+    <label>Pessoas paradas
+      <span class="stepper">
+        <button type="button" id="stop-minus">−</button>
+        <strong id="stop-people">0</strong>
+        <button type="button" id="stop-plus">+</button>
+      </span>
+    </label>
+    <div class="row">
+      <button class="btn danger big" id="btn-stop-confirm" disabled>Registrar parada</button>
+      <button class="btn" id="btn-stop-cancel">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div id="finish-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="finish-title" hidden>
+  <form id="form-finish" class="modal-card">
+    <h3 id="finish-title">Encerrar carregamento</h3>
+    <label>Resultado <select id="finish-status"><option value="finished">Concluído</option><option value="interrupted">Interrompido</option></select></label>
+    <label>Quantidade movimentada <input id="finish-qty" required type="number" min="0" step="1" placeholder="Quantidade de produtos"></label>
+    <p class="muted">Se houver uma parada aberta, ela será encerrada junto com o carregamento.</p>
+    <p id="finish-msg" class="msg err" role="status"></p>
+    <div class="row"><button type="submit" class="btn success">Confirmar encerramento</button><button type="button" id="finish-cancel" class="btn">Cancelar</button></div>
+  </form>
+</div>
+
+<div id="report-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="report-modal-title" hidden>
+  <div class="modal-card report-modal-card">
+    <div class="row between"><h3 id="report-modal-title">Resumo do dia</h3><button type="button" class="modal-close" id="report-close" aria-label="Fechar resumo">✕</button></div>
+    <div id="client-card-area" hidden><p class="card-instruction">Confira empresa e unidade antes de enviar. Baixe a imagem e anexe no WhatsApp ou e-mail do cliente.</p><img id="client-card-preview" alt="Card do relatório do cliente"></div><button type="button" class="btn primary big" id="download-client-card" hidden>Baixar card em imagem</button><details id="summary-text"><summary>Ver resumo em texto</summary><textarea id="report-summary" readonly aria-label="Resumo do relatório para copiar"></textarea></details>
+    <button class="btn primary big" id="btn-copy">Copiar resumo</button>
+    <p class="muted">Cole no WhatsApp ou no e-mail para a TCL. Se a cópia automática falhar, toque no texto, selecione tudo e copie pelo menu do celular.</p>
+  </div>
+</div>
+</div>
+<div id="toast" role="status" class="toast" hidden></div>
+<div id="admin-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title" hidden><form id="admin-modal-form" class="modal-card admin-modal-card"><div class="row between"><h3 id="admin-modal-title"></h3><button id="admin-modal-close" type="button" aria-label="Fechar edi??o">Fechar</button></div><div id="admin-modal-fields"></div><p id="admin-modal-msg" class="msg err" role="alert"></p><button id="admin-modal-submit" type="submit" class="btn primary">Salvar alterações</button></form></div>
+<script src="app.js?v=32"></script>
+<script src="share-report.js?v=20"></script>
+<script src="management.js?v=19"></script>
+<script src="live.js?v=31"></script>
+<script src="settings.js?v=36"></script>
+<script src="layout-editor.js?v=33"></script>
+<script src="screen-builder.js?v=36"></script>
+</body>
+</html>

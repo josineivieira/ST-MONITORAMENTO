@@ -1,0 +1,35 @@
+# Installed dependencies
+node_modules/
+
+# Operational databases and SQLite journals
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+backups/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.aws/
+.codex/
+.agents/
+
+# Logs, previews and browser test artifacts
+*.log
+.playwright-mcp/
+playwright-report/
+test-results/
+header-desktop.png
+header-mobile.png
+
+# Editor and OS files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

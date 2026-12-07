@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RDAO Tempo Real — versão de teste (arquivo único)</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #f2f4f7; color: #1a2233; }
+.banner { background: #f2a900; color: #231a00; padding: 10px 14px; font-weight: 700; font-size: 14px; text-align: center; }
+.top { background: #0b3d66; color: #fff; padding: 16px; display: flex; justify-content: space-between; align-items: center; }
+.top h1 { margin: 0; font-size: 22px; } .top p { margin: 2px 0 0; font-size: 13px; opacity: .85; }
+.clock { font-size: 26px; font-weight: 700; }
+.tabs { display: flex; gap: 6px; padding: 10px 12px 0; overflow-x: auto; background: #0b3d66; }
+.tab { flex: 1; min-width: 92px; padding: 12px 8px; border: 0; border-radius: 10px 10px 0 0; background: #155a8a; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+.tab.active { background: #f2f4f7; color: #0b3d66; }
+main { max-width: 980px; margin: 0 auto; padding: 16px 12px 48px; }
+.panel { display: none; } .panel.active { display: block; }
+.card { background: #fff; border: 1px solid #dbe2ea; border-radius: 12px; padding: 14px; margin: 10px 0; }
+label { display: block; font-weight: 600; font-size: 14px; margin: 10px 0 4px; }
+input, select { width: 100%; padding: 12px; font-size: 16px; border: 1px solid #b9c4d0; border-radius: 8px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .row.between { justify-content: space-between; }
+.btn { padding: 12px 16px; border: 1px solid #b9c4d0; border-radius: 10px; background: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+.btn.primary { background: #0b3d66; color: #fff; border-color: #0b3d66; }
+.btn.success { background: #1a7a3a; color: #fff; border-color: #1a7a3a; }
+.btn.danger { background: #b3261e; color: #fff; border-color: #b3261e; }
+.btn.warn { background: #f2a900; border-color: #f2a900; }
+.btn.big { width: 100%; padding: 16px; font-size: 17px; margin-top: 10px; }
+.btn:disabled { opacity: .45; }
+.muted { color: #5b6b7d; font-size: 13px; }
+.empty { background: #fff; border: 1px dashed #b9c4d0; border-radius: 12px; padding: 18px; text-align: center; color: #5b6b7d; }
+.badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; text-transform: uppercase; }
+.badge.loading { background: #dcf5e3; color: #145c2b; } .badge.stopped { background: #fde3e1; color: #8c1d18; }
+.load-card { background: #fff; border: 1px solid #dbe2ea; border-left: 6px solid #1a7a3a; border-radius: 12px; padding: 14px; margin: 10px 0; }
+.load-card.stopped { border-left-color: #b3261e; }
+.timer { font-size: 28px; font-weight: 800; } .stop-line { color: #8c1d18; font-weight: 700; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 12px 0; }
+.kpi { background: #fff; border: 1px solid #dbe2ea; border-radius: 12px; padding: 12px; }
+.kpi b { display: block; font-size: 26px; } .kpi span { font-size: 13px; color: #5b6b7d; }
+.bar { height: 18px; border-radius: 999px; overflow: hidden; display: flex; background: #e3e9f0; margin: 8px 0; }
+.bar .proc { background: #0b3d66; } .bar .lab { background: #e07b00; } .bar .unk { background: #9aa7b5; }
+table { width: 100%; border-collapse: collapse; background: #fff; font-size: 14px; }
+th, td { padding: 8px; border-bottom: 1px solid #e3e9f0; text-align: left; } th { background: #eef2f6; }
+.summary { background: #0b3d66; color: #fff; border-radius: 12px; padding: 14px; white-space: pre-wrap; font-family: inherit; font-size: 14px; }
+.msg { margin: 10px 0; font-weight: 700; } .msg.ok { color: #145c2b; } .msg.err { color: #8c1d18; }
+.hc-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid #eef2f6; }
+.stepper { display: inline-flex; gap: 10px; align-items: center; }
+.stepper button { width: 44px; height: 44px; font-size: 22px; border-radius: 10px; border: 1px solid #b9c4d0; background: #fff; cursor: pointer; }
+.stepper strong { min-width: 28px; text-align: center; font-size: 20px; }
+.cause-group { margin: 12px 0; } .cause-group h4 { margin: 0 0 6px; color: #0b3d66; }
+.cause-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.cause-btn { padding: 12px 10px; border: 2px solid #b9c4d0; border-radius: 10px; background: #fff; font-size: 14px; font-weight: 600; cursor: pointer; text-align: left; }
+.cause-btn.sel { border-color: #b3261e; background: #fde3e1; }
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; justify-content: center; z-index: 10; }
+.modal-card { background: #fff; width: 100%; max-width: 640px; max-height: 88vh; overflow: auto; border-radius: 16px 16px 0 0; padding: 18px; }
+@media (min-width: 640px) { .modal { align-items: center; } .modal-card { border-radius: 16px; } }
+</style>
+</head>
+<body>
+<div class="banner">⚠ VERSÃO DE TESTE — arquivo único, sem servidor e sem sincronização. Os dados ficam só neste aparelho (localStorage). Para uso em tempo real com a equipe toda, use a versão com servidor (pasta backend/ + frontend/).</div>
+<header class="top">
+  <div><h1>RDAO Tempo Real</h1><p>ST Capacitação e Serviços de Logística — carregamento ao vivo</p></div>
+  <div class="clock" id="clock">--:--</div>
+</header>
+<nav class="tabs">
+  <button class="tab active" data-tab="live">Ao vivo</button>
+  <button class="tab" data-tab="shift">Abrir turno</button>
+  <button class="tab" data-tab="report">Relatório</button>
+  <button class="tab" data-tab="catalogs">Cadastros</button>
+</nav>
+<main>
+  <section id="tab-live" class="panel active">
+    <div class="row between"><h2>O que está carregando agora</h2><span class="muted" id="live-updated"></span></div>
+    <div id="live-empty" class="empty">Nenhum turno aberto hoje. Abra um turno na aba “Abrir turno”.</div>
+    <div id="live-list"></div>
+  </section>
+  <section id="tab-shift" class="panel">
+    <h2>Abrir turno</h2>
+    <form id="form-shift" class="card">
+      <label>Data <input type="date" id="f-date" required></label>
+      <label>Cliente <select id="f-client" required></select></label>
+      <label>Unidade <select id="f-unit" required></select></label>
+      <label>Turno <select id="f-shift"><option>Comercial</option><option>2º Turno</option><option>3º Turno</option></select></label>
+      <label>Supervisor / Líder <input id="f-supervisor" placeholder="nome (opcional)"></label>
+      <div class="grid2">
+        <label>Início da jornada <input type="time" id="f-start"></label>
+        <label>Término da jornada <input type="time" id="f-end"></label>
+      </div>
+      <label>Meta de veículos do turno <input type="number" id="f-meta" min="0" value="0"></label>
+      <button class="btn primary big" type="submit">Abrir turno</button>
+    </form>
+    <h3>Efetivo do turno — previsto x presente</h3>
+    <label>Turno aberto <select id="hc-shift"></select></label>
+    <div id="headcount-list" class="card"></div>
+    <h3>Dar START num carregamento</h3>
+    <form id="form-loading" class="card">
+      <label>Nº do contêiner ou placa da carreta <input id="l-vehicle" required placeholder="ex.: ABCD1234567"></label>
+      <div class="grid2">
+        <label>Tipo <select id="l-type"><option>Contêiner</option><option>Carreta</option></select></label>
+        <label>Doca <input id="l-dock" placeholder="nº da doca"></label>
+      </div>
+      <label>Produto <input id="l-product" placeholder="produto (opcional)"></label>
+      <div class="grid2">
+        <label>Qtd. prevista <input type="number" id="l-qty" min="0" value="0"></label>
+        <label>Pessoas no carregamento <input type="number" id="l-people" min="0" value="0"></label>
+      </div>
+      <button class="btn success big" type="submit">▶ START — iniciar carregamento</button>
+    </form>
+    <div id="shift-msg" class="msg"></div>
+  </section>
+  <section id="tab-report" class="panel">
+    <h2>Relatório do dia</h2>
+    <div class="row">
+      <label>Data <input type="date" id="r-date"></label>
+      <button class="btn primary" id="btn-report">Gerar relatório</button>
+      <button class="btn" id="btn-copy">Copiar resumo</button>
+    </div>
+    <div id="report-out"></div>
+    <pre id="report-summary" class="summary" hidden></pre>
+  </section>
+  <section id="tab-catalogs" class="panel">
+    <h2>Cadastros</h2>
+    <p class="muted">Unidades e clientes podem ser incluídos ou removidos. As causas 01–25 são fixas, do escopo RDAO.</p>
+    <h3>Causas de paralisação (01–25)</h3>
+    <div id="cause-table"></div>
+  </section>
+</main>
+<div id="stop-modal" class="modal" hidden>
+  <div class="modal-card">
+    <h3>Por que parou? <span id="stop-vehicle"></span></h3>
+    <div id="stop-groups"></div>
+    <label>Pessoas paradas
+      <span class="stepper">
+        <button type="button" id="stop-minus">−</button><strong id="stop-people">0</strong><button type="button" id="stop-plus">+</button>
+      </span>
+    </label>
+    <div class="row">
+      <button class="btn danger big" id="btn-stop-confirm" disabled>Registrar parada</button>
+      <button class="btn" id="btn-stop-cancel">Cancelar</button>
+    </div>
+  </div>
+</div>
+<script>
+'use strict';
+/* RDAO Tempo Real — versão de teste em arquivo único.
+   Mesma lógica e mesmas fórmulas da versão com servidor;
+   os dados ficam em localStorage NESTE aparelho e NÃO são
+   compartilhados com outros celulares ou computadores. */
+const KEY = 'rdao_rt_v1';
+const ROLES = ['Batedores','Conferentes','Bipadores','Apoios operacionais','Líderes'];
+const LABOR = ['18','19','20','21'];
+const CAUSES = [
+  ['01','Falta de empilhadeira','Equipamentos'],['02','Empilhadeira descarregada','Equipamentos'],
+  ['03','Equipamento com defeito','Equipamentos'],['04','Falta de matrim','Equipamentos'],
+  ['05','Doca ocupada','Armazém e produtos'],['06','Doca obstruída por produtos','Armazém e produtos'],
+  ['07','Falta de produtos para carregamento','Armazém e produtos'],['08','Produtos não separados','Armazém e produtos'],
+  ['09','Produtos distantes da doca','Armazém e produtos'],['10','Divergência de produtos','Armazém e produtos'],
+  ['11','Falta de contêiner ou carreta','Transporte'],['12','Aguardando manobra','Transporte'],
+  ['13','Aguardando posicionamento na doca','Transporte'],
+  ['14','Aguardando documentação','Processos'],['15','Aguardando liberação do cliente','Processos'],
+  ['16','Problema no sistema','Processos'],['17','Aguardando conferência','Processos'],
+  ['25','Falta de programação','Processos'],
+  ['18','Falta de colaboradores','Mão de obra'],['19','Equipe incompleta','Mão de obra'],
+  ['20','Baixa produtividade da equipe constatada','Mão de obra'],['21','Atraso da equipe','Mão de obra'],
+  ['22','Interrupção por segurança','Segurança'],
+  ['23','Outros motivos','Outras'],['24','Causa não identificada','Outras'],
+].map(([code,label,group]) => ({code,label,group}));
+const causeOf = (c) => CAUSES.find((x) => x.code === c) || {code:c,label:c,group:'Outras'};
+
+let db = load();
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.shifts) return d; } catch (e) {}
+  return { seq: 1, shifts: [], loadings: [], stoppages: [],
+    units: ['ARCON','CD HINES','CD TUCUNARÉ','PA','Outra'], clients: ['TCL SEMP','Outro'] };
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(db)); }
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayISO = () => new Date().toISOString().slice(0,10);
+const nowISO = () => new Date().toISOString();
+const hm = (iso) => iso ? iso.slice(11,16) : '--:--';
+const minBetween = (a,b) => Math.max(0, Math.round((new Date(b)-new Date(a))/60000));
+const fmtDur = (m) => String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.round(m%60)).padStart(2,'0');
+const uid = () => db.seq++;
+
+setInterval(() => { $('#clock').textContent = new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }, 1000);
+document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+  b.classList.add('active'); $('#tab-'+b.dataset.tab).classList.add('active');
+  if (b.dataset.tab === 'live') renderLive();
+  if (b.dataset.tab === 'report') renderReport();
+}));
+
+function fillCatalogs() {
+  $('#f-client').innerHTML = db.clients.map((c) => `<option>${esc(c)}</option>`).join('');
+  $('#f-unit').innerHTML = db.units.map((c) => `<option>${esc(c)}</option>`).join('');
+  $('#cause-table').innerHTML = '<table><tr><th>Código</th><th>Causa</th><th>Grupo</th></tr>' +
+    CAUSES.map((c) => `<tr><td><b>${c.code}</b></td><td>${esc(c.label)}</td><td>${esc(c.group)}</td></tr>`).join('') + '</table>';
+}
+function shiftHours(s) {
+  if (!s.start_time || !s.end_time) return 8;
+  const toMin = (x) => { const [h,m] = x.split(':').map(Number); return h*60+m; };
+  let d = toMin(s.end_time) - toMin(s.start_time); if (d <= 0) d += 1440; return d/60;
+}
+function hcOf(shiftId) { const s = db.shifts.find((x) => x.id === shiftId); return s ? s.headcount : {}; }
+
+function refreshShiftSelect() {
+  const list = db.shifts.filter((s) => s.date === ($('#f-date').value || todayISO()) && s.status === 'open');
+  $('#hc-shift').innerHTML = list.length
+    ? list.map((s) => `<option value="${s.id}">${esc(s.unit)} — ${esc(s.shift)} (${esc(s.client)})</option>`).join('')
+    : '<option value="">— nenhum turno aberto —</option>';
+  renderHeadcount(list[0]);
+}
+function renderHeadcount(shift) {
+  const box = $('#headcount-list');
+  if (!shift) { box.innerHTML = '<p class="muted">Abra um turno primeiro.</p>'; return; }
+  const hc = shift.headcount || {};
+  box.innerHTML = ROLES.map((role) => {
+    const h = hc[role] || {planned:0,present:0};
+    return `<div class="hc-row"><div><b>${role}</b><br><span class="muted">Previsto ${h.planned} · Presente ${h.present} · Faltas ${h.planned-h.present}</span></div>
+    <span class="stepper"><button data-role="${role}" data-f="planned" data-d="-1">−</button><strong>${h.planned}</strong><button data-role="${role}" data-f="planned" data-d="1">+</button>
+    <button data-role="${role}" data-f="present" data-d="-1">−</button><strong>${h.present}</strong><button data-role="${role}" data-f="present" data-d="1">+</button></span></div>`;
+  }).join('') + '<p class="muted">Primeiro par de botões = previsto · segundo par = presente.</p>';
+  box.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    const h = shift.headcount[b.dataset.role] || {planned:0,present:0};
+    h[b.dataset.f] = Math.max(0, h[b.dataset.f] + Number(b.dataset.d));
+    shift.headcount[b.dataset.role] = h; save(); refreshShiftSelect();
+  }));
+}
+$('#f-date').value = todayISO();
+$('#f-date').addEventListener('change', refreshShiftSelect);
+$('#hc-shift').addEventListener('change', refreshShiftSelect);
+$('#form-shift').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const msg = $('#shift-msg');
+  const date = $('#f-date').value, client = $('#f-client').value, unit = $('#f-unit').value, shift = $('#f-shift').value;
+  if (db.shifts.some((s) => s.date===date && s.client===client && s.unit===unit && s.shift===shift)) {
+    msg.textContent = 'Já existe um turno para essa data, cliente, unidade e turno.'; msg.className='msg err'; return;
+  }
+  db.shifts.push({ id: uid(), date, client, unit, shift, supervisor: $('#f-supervisor').value,
+    start_time: $('#f-start').value, end_time: $('#f-end').value,
+    meta_vehicles: Number($('#f-meta').value||0), status: 'open', headcount: {} });
+  save(); msg.textContent = 'Turno aberto!'; msg.className='msg ok'; refreshShiftSelect(); renderLive();
+});
+$('#form-loading').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const shiftId = Number($('#hc-shift').value); const msg = $('#shift-msg');
+  if (!shiftId) { msg.textContent = 'Abra um turno primeiro.'; msg.className='msg err'; return; }
+  db.loadings.push({ id: uid(), shift_id: shiftId, vehicle_number: $('#l-vehicle').value.trim(),
+    vehicle_type: $('#l-type').value, dock: $('#l-dock').value, product: $('#l-product').value,
+    qty_planned: Number($('#l-qty').value||0), qty_loaded: 0, people: Number($('#l-people').value||0),
+    started_at: nowISO(), finished_at: null, status: 'loading' });
+  save(); $('#l-vehicle').value=''; $('#l-dock').value=''; $('#l-product').value='';
+  msg.textContent = 'START registrado — carregamento em andamento!'; msg.className='msg ok'; renderLive();
+});
+
+function renderLive() {
+  const date = todayISO();
+  const shifts = db.shifts.filter((s) => s.date === date && s.status === 'open');
+  $('#live-updated').textContent = 'atualizado às ' + new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  $('#live-empty').hidden = shifts.length > 0;
+  $('#live-list').innerHTML = shifts.map((s) => {
+    const present = ROLES.reduce((a,r) => a + ((s.headcount[r]||{}).present||0), 0);
+    const items = db.loadings.filter((l) => l.shift_id === s.id);
+    const fin = items.filter((l) => l.status==='finished'||l.status==='interrupted');
+    return `<div class="card"><h3>${esc(s.unit)} — ${esc(s.shift)} <span class="muted">(${esc(s.client)} · ${esc(s.supervisor||'sem supervisor')})</span></h3>
+    <p>Meta: <b>${s.meta_vehicles}</b> veículos · Presentes: <b>${present}</b> · Concluídos hoje: <b>${fin.length}</b></p>
+    ${items.filter((l) => l.status==='loading'||l.status==='stopped').map((l) => {
+      const open = db.stoppages.find((x) => x.loading_id===l.id && x.status==='open');
+      const el = minBetween(l.started_at, l.finished_at || nowISO());
+      return `<div class="load-card ${l.status==='stopped'?'stopped':''}">
+        <h3>${esc(l.vehicle_number)} <span class="badge ${l.status==='stopped'?'stopped':'loading'}">${l.status==='stopped'?'PARADO':'CARREGANDO'}</span></h3>
+        <p class="muted">${esc(l.vehicle_type)} · Doca ${esc(l.dock||'—')} · ${esc(l.product||'')} · ${l.people} pessoas · início ${hm(l.started_at)}</p>
+        <div class="timer">${fmtDur(el)}</div>
+        ${open ? `<p class="stop-line">⛔ Parado há ${fmtDur(minBetween(open.started_at, nowISO()))} — ${open.cause_code} ${esc(causeOf(open.cause_code).label)} (${esc(causeOf(open.cause_code).group)}) · ${open.people_affected} pessoas</p>
+        <button class="btn warn" onclick="resumeStoppage(${open.id})">↩ Retomou — encerrar parada</button>`
+        : `<div class="row"><button class="btn danger" onclick="openStopModal(${l.id},'${esc(l.vehicle_number)}',${l.people})">⏸ PARAR — registrar motivo</button>
+        <button class="btn" onclick="finishLoading(${l.id},false)">✔ Concluir</button>
+        <button class="btn" onclick="finishLoading(${l.id},true)">✖ Interromper</button></div>`}
+      </div>`;
+    }).join('') || '<p class="muted">Nenhum carregamento em andamento neste turno.</p>'}
+    ${fin.length ? `<p class="muted">Concluídos: ${fin.map((f) => esc(f.vehicle_number)+' ('+hm(f.started_at)+'–'+hm(f.finished_at)+')').join(', ')}</p>` : ''}</div>`;
+  }).join('');
+}
+window.resumeStoppage = (id) => {
+  const st = db.stoppages.find((x) => x.id===id); if (!st) return;
+  st.ended_at = nowISO(); st.duration_min = minBetween(st.started_at, st.ended_at); st.status='closed';
+  const l = db.loadings.find((x) => x.id===st.loading_id); if (l && l.status==='stopped') l.status='loading';
+  save(); renderLive();
+};
+window.finishLoading = (id, interrupted) => {
+  const l = db.loadings.find((x) => x.id===id); if (!l) return;
+  const qty = prompt('Quantidade carregada (produtos)? Deixe em branco se não souber:');
+  const open = db.stoppages.find((x) => x.loading_id===id && x.status==='open');
+  if (open) { open.ended_at = nowISO(); open.duration_min = minBetween(open.started_at, open.ended_at); open.status='closed'; }
+  l.finished_at = nowISO(); l.status = interrupted ? 'interrupted' : 'finished';
+  if (qty !== null && qty !== '') l.qty_loaded = Number(qty);
+  save(); renderLive();
+};
+let stopTarget = null, stopCode = null, stopPeople = 0;
+window.openStopModal = (loadingId, vehicle, people) => {
+  stopTarget = loadingId; stopCode = null; stopPeople = people || 0;
+  $('#stop-vehicle').textContent = '— ' + vehicle;
+  $('#stop-people').textContent = stopPeople;
+  $('#btn-stop-confirm').disabled = true;
+  const groups = {};
+  CAUSES.forEach((c) => { (groups[c.group] = groups[c.group] || []).push(c); });
+  $('#stop-groups').innerHTML = Object.entries(groups).map(([g,cs]) => `
+    <div class="cause-group"><h4>${esc(g)}</h4><div class="cause-btns">
+    ${cs.map((c) => `<button type="button" class="cause-btn" data-code="${c.code}"><b>${c.code}</b> — ${esc(c.label)}</button>`).join('')}
+    </div></div>`).join('');
+  document.querySelectorAll('.cause-btn').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.cause-btn').forEach((x) => x.classList.remove('sel'));
+    b.classList.add('sel'); stopCode = b.dataset.code; $('#btn-stop-confirm').disabled = false;
+  }));
+  $('#stop-modal').hidden = false;
+};
+$('#stop-minus').addEventListener('click', () => { stopPeople = Math.max(0, stopPeople-1); $('#stop-people').textContent = stopPeople; });
+$('#stop-plus').addEventListener('click', () => { stopPeople++; $('#stop-people').textContent = stopPeople; });
+$('#btn-stop-cancel').addEventListener('click', () => { $('#stop-modal').hidden = true; });
+$('#btn-stop-confirm').addEventListener('click', () => {
+  db.stoppages.push({ id: uid(), loading_id: stopTarget,
+    shift_id: db.loadings.find((l) => l.id===stopTarget).shift_id,
+    cause_code: stopCode, people_affected: stopPeople, started_at: nowISO(), ended_at: null, duration_min: null, status: 'open' });
+  const l = db.loadings.find((x) => x.id===stopTarget); if (l) l.status = 'stopped';
+  save(); $('#stop-modal').hidden = true; renderLive();
+});
+
+function buildReport(date) {
+  const shifts = db.shifts.filter((s) => s.date === date);
+  let meta=0, done=0, planned=0, present=0, hhAvail=0, hhLost=0, hhLabor=0, hhProcess=0, hhUnknown=0, stops=0, products=0;
+  const byCause = {};
+  for (const s of shifts) {
+    meta += s.meta_vehicles||0;
+    done += db.loadings.filter((l) => l.shift_id===s.id && l.status==='finished').length;
+    products += db.loadings.filter((l) => l.shift_id===s.id && l.status==='finished').reduce((a,l) => a+(l.qty_loaded||0),0);
+    const p = ROLES.reduce((a,r) => a+((s.headcount[r]||{}).planned||0),0);
+    const pr = ROLES.reduce((a,r) => a+((s.headcount[r]||{}).present||0),0);
+    planned += p; present += pr; hhAvail += pr * shiftHours(s);
+    const ss = db.stoppages.filter((x) => x.shift_id===s.id && x.status==='closed');
+    stops += ss.length;
+    for (const st of ss) {
+      const hh = ((st.duration_min||0)/60) * (st.people_affected||0);
+      hhLost += hh;
+      if (LABOR.includes(st.cause_code)) hhLabor += hh; else if (st.cause_code==='24') hhUnknown += hh; else hhProcess += hh;
+      const c = byCause[st.cause_code] || {code:st.cause_code,hh:0,count:0};
+      c.hh += hh; c.count++; byCause[st.cause_code]=c;
+    }
+  }
+  const pct = (a,b) => b ? Math.round(a/b*1000)/10 : 0;
+  const pareto = Object.values(byCause).map((c) => ({...c, label: causeOf(c.code).label, group: causeOf(c.code).group,
+    hh: Math.round(c.hh*100)/100, pct: pct(c.hh, hhLost)})).sort((a,b) => b.hh-a.hh);
+  const r = { date, meta_vehicles: meta, vehicles_done: done, pct_meta: pct(done,meta),
+    meta_met: meta>0 ? done>=meta : null, products_loaded: products, planned, present,
+    absences: planned-present, pct_availability: pct(present,planned), pct_absenteeism: pct(planned-present,planned),
+    hh_available: Math.round(hhAvail*100)/100, hh_lost: Math.round(hhLost*100)/100,
+    hh_productive: Math.round(Math.max(0,hhAvail-hhLost)*100)/100, pct_unproductive: pct(hhLost,hhAvail),
+    productivity: hhAvail-hhLost>0 ? Math.round(products/Math.max(0,hhAvail-hhLost)*100)/100 : 0,
+    stoppages: stops, hh_labor: Math.round(hhLabor*100)/100, hh_process: Math.round(hhProcess*100)/100,
+    hh_unknown: Math.round(hhUnknown*100)/100, pct_labor: pct(hhLabor,hhLost), pct_process: pct(hhProcess,hhLost),
+    pct_unknown: pct(hhUnknown,hhLost), pareto };
+  r.summary = [
+    'RDAO — Relatório do dia ' + date.split('-').reverse().join('/'),
+    meta===0 ? 'Meta não informada no dia.' : (r.meta_met ? `Meta ATINGIDA: ${done} de ${meta} veículos (${r.pct_meta}%).` : `Meta NÃO atingida: ${done} de ${meta} veículos (${r.pct_meta}%).`),
+    `Efetivo: ${present} presentes de ${planned} previstos (${r.pct_availability}% de disponibilidade, ${r.absences} faltas).`,
+    `Horas-homem: ${r.hh_available} HH disponíveis, ${r.hh_lost} HH perdidas (${r.pct_unproductive}% de improdutividade).`,
+    `Perdas: ${r.pct_process}% processo (${r.hh_process} HH) x ${r.pct_labor}% mão de obra (${r.hh_labor} HH) x ${r.pct_unknown}% causa não identificada (${r.hh_unknown} HH).`,
+    'Principais causas: ' + (pareto.slice(0,3).map((c) => `${c.code} ${c.label} (${c.hh} HH, ${c.pct}%)`).join('; ') || 'nenhuma parada registrada'),
+    `Paradas registradas: ${stops}. Produtividade: ${r.productivity} produtos por hora produtiva.`,
+  ].join('\n');
+  return r;
+}
+$('#r-date').value = todayISO();
+function renderReport() {
+  const r = buildReport($('#r-date').value || todayISO());
+  const bar = (p,cls) => `<div class="${cls}" style="flex:${Math.max(p,0.5)}"></div>`;
+  $('#report-out').innerHTML = `
+    <div class="kpis">
+      <div class="kpi"><b>${r.vehicles_done}/${r.meta_vehicles}</b><span>veículos · ${r.pct_meta}% da meta</span></div>
+      <div class="kpi"><b>${r.meta_met===null?'—':r.meta_met?'SIM':'NÃO'}</b><span>meta atingida</span></div>
+      <div class="kpi"><b>${r.present}/${r.planned}</b><span>presentes · ${r.pct_availability}% disp.</span></div>
+      <div class="kpi"><b>${r.hh_lost} HH</b><span>perdidas · ${r.pct_unproductive}% improdutividade</span></div>
+      <div class="kpi"><b>${r.products_loaded}</b><span>produtos · ${r.productivity}/h produtiva</span></div>
+    </div>
+    <h3>Processo x mão de obra (das HH perdidas)</h3>
+    <div class="bar">${bar(r.pct_process,'proc')}${bar(r.pct_labor,'lab')}${bar(r.pct_unknown,'unk')}</div>
+    <p>Processo: <b>${r.pct_process}%</b> (${r.hh_process} HH) · Mão de obra: <b>${r.pct_labor}%</b> (${r.hh_labor} HH) · Não identificada: <b>${r.pct_unknown}%</b> (${r.hh_unknown} HH)</p>
+    <h3>Pareto das causas</h3>
+    ${r.pareto.length ? '<table><tr><th>Código</th><th>Causa</th><th>Paradas</th><th>HH perdidas</th><th>%</th></tr>' +
+      r.pareto.map((c) => `<tr><td><b>${c.code}</b></td><td>${esc(c.label)}</td><td>${c.count}</td><td>${c.hh}</td><td>${c.pct}%</td></tr>`).join('') + '</table>'
+      : '<p class="muted">Nenhuma parada registrada no dia.</p>'}
+    <p class="muted">Paradas: ${r.stoppages} · HH disponíveis: ${r.hh_available} · HH produtivas: ${r.hh_productive} · Faltas: ${r.absences} (${r.pct_absenteeism}% de absenteísmo).</p>`;
+  const sum = $('#report-summary'); sum.textContent = r.summary; sum.hidden = false;
+}
+$('#btn-report').addEventListener('click', renderReport);
+$('#r-date').addEventListener('change', renderReport);
+$('#btn-copy').addEventListener('click', async () => {
+  renderReport();
+  await navigator.clipboard.writeText($('#report-summary').textContent);
+  alert('Resumo copiado! Cole no WhatsApp ou no e-mail.');
+});
+fillCatalogs(); refreshShiftSelect(); renderLive(); renderReport();
+setInterval(renderLive, 15000);
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "description": "ST Logística — Controle de Carregamento em Tempo Real (RDAO). Backend Node + Express + SQLite.",
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "server.js",
+  "name": "rdao-tempo-real",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js",
+    "check": "node --check server.js && node --check auth.js && node --check assignments.js && node --check management.js && node --check ../frontend/app.js && node --check ../frontend/live.js && node --check ../frontend/management.js && node --check ../frontend/share-report.js && node --check settings.js && node --check ../frontend/settings.js && node --check layout.js && node --check ../frontend/layout-editor.js && node --check screen-components.js && node --check ../frontend/screen-builder.js"
+  },
+  "version": "1.1.0"
+}

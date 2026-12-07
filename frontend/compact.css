@@ -1,0 +1,134 @@
+/* Shared density for operational and administrative screens. */
+main { max-width: 1600px; padding: 20px 24px 36px; }
+.panel:not(#tab-live) .section-heading,.management-heading { margin: 0 0 16px; gap: 14px; align-items: center; }
+.panel:not(#tab-live) .section-heading h2,.management-heading h2,#tab-account > h2 { font-size: 22px; font-weight: 650; margin: 0 0 5px; }
+.panel:not(#tab-live) .section-heading p,.management-heading p { font-size: 12px; line-height: 1.5; }
+.panel:not(#tab-live) .card { border-radius: 5px; padding: 16px 18px; margin-top: 0; }
+.panel:not(#tab-live) h3 { font-size: 15px; margin: 15px 0 9px; }
+.panel:not(#tab-live) label { margin-top: 7px; margin-bottom: 5px; font-size: 12px; }
+.panel:not(#tab-live) input,.panel:not(#tab-live) select,.panel:not(#tab-live) textarea { min-height: 36px; padding: 8px 10px; font-size: 14px; border-radius: 4px; }
+.panel:not(#tab-live) .btn,.panel:not(#tab-live) .btn.big { min-height: 36px; padding: 8px 12px; font-size: 12px; border-radius: 4px; }
+.panel:not(#tab-live) .btn.big { margin-top: 8px; }
+.panel:not(#tab-live) .empty { padding: 16px; font-size: 12px; }
+.panel:not(#tab-live) .organized-filters { padding: 12px 16px; margin: 0 0 14px; gap: 12px; }
+.panel:not(#tab-live) .organized-filters label { margin: 0; }
+.panel:not(#tab-live) .organization-stats { gap: 10px; margin: 0 0 14px; }
+.panel:not(#tab-live) .organization-stats > div { padding: 12px 14px; border-radius: 5px; }
+.panel:not(#tab-live) .organization-stats b { font-size: 23px; }
+.panel:not(#tab-live) .organization-stats span { font-size: 11px; }
+#tab-conferente .operation-context { margin: 0 0 12px; padding: 13px 16px; }
+#tab-conferente .operation-context strong { font-size: 16px; }
+#tab-conferente .new-loading.btn.big { min-height: 38px; margin: 0 0 10px; }
+#tab-conferente .capacity-note { margin: 5px 0 14px; padding: 9px 12px; font-size: 12px; }
+#tab-conferente .load-card { margin: 0; border-radius: 5px; }
+#tab-conferente .load-status { padding: 10px 14px; }
+#tab-conferente .load-body { padding: 14px; }
+#tab-conferente .load-body h3 { margin: 0 0 5px; font-size: 23px; }
+#tab-conferente .crew { margin: 10px 0; font-size: 12px; }
+#tab-conferente .stop-total { margin: 7px 0 12px; font-size: 12px; }
+#tab-conferente .load-actions { gap: 8px; }
+#tab-shift .organized-shift { margin: 0 0 14px; }
+#tab-shift .organized-shift h3 { margin: 0 0 5px; font-size: 17px; }
+#tab-shift .shift-assigned { padding: 8px 10px; }
+#tab-shift .organized-shift-metrics { margin: 12px 0; padding: 10px 12px; }
+#tab-shift .organized-shift-metrics b { font-size: 20px; }
+#tab-shift .shift-main-actions { gap: 9px; }
+#tab-shift .shift-main-actions > .muted { font-size: 11px; }
+#tab-shift details { margin-top: 12px; }
+#tab-shift summary { font-size: 13px; padding: 7px 0; }
+#tab-shift .role-grid { gap: 10px; }
+#tab-shift .role-card { padding: 12px; }
+#tab-shift .role-card h4 { margin-bottom: 7px; font-size: 13px; }
+#tab-shift .role-card p { font-size: 11px; margin-bottom: 0; }
+#tab-shift .number-stepper input,#tab-shift .number-stepper button { min-height: 36px; height: 36px; }
+#tab-shift .number-stepper button { min-width: 36px; }
+#tab-shift .shift-opening { margin: 0 0 16px; max-width: 900px !important; }
+#tab-shift .shift-options { padding: 9px 12px; margin: 12px 0; }
+#tab-report > .row { padding: 12px 16px; gap: 10px; margin-bottom: 16px; }
+#tab-report .report-observation { padding: 7px 13px; margin: 0 0 16px; }
+.insight-heading { margin: 0 0 14px; }
+.insight-heading h2 { font-size: 22px; margin: 4px 0; }
+.insight-heading p { font-size: 12px; }
+.insight-metrics { gap: 12px; margin: 14px 0; }
+.insight-metric { padding: 14px 17px; min-height: 117px; border-radius: 5px; }
+.insight-metric > strong { font-size: 29px; margin: 10px 0; }
+.insight-metric > small { font-size: 10px; }
+.report-reading { padding: 12px 16px; margin: 0 0 16px; }
+.report-reading p { margin-top: 4px; font-size: 12px; }
+.analysis-grid { gap: 16px; margin-bottom: 16px; }
+.analysis-panel.card { padding: 16px 18px; margin-bottom: 16px; }
+.analysis-panel h3 { font-size: 15px; margin: 0 0 7px; }
+.analysis-title { margin-bottom: 13px; gap: 12px; }
+.analysis-title p,.panel-caption { font-size: 11px; margin-bottom: 12px; }
+.analysis-title p { margin-bottom: 0; }
+.cause-bars { gap: 16px; margin-top: 16px; }
+.cause-track { margin: 7px 0 5px; height: 6px; }
+.cause-bar-row p { font-size: 10px; }
+.loss-distribution { gap: 14px; margin: 15px 0; }
+.team-impact { padding-top: 13px; margin-top: 14px; }
+.team-impact > strong { font-size: 23px; margin: 5px 0; }
+.time-help { margin-top: 12px; padding-top: 6px; }
+.analysis-panel .table-scroll { margin-top: 12px; }
+.analysis-panel td { padding: 10px 12px; }
+.analysis-panel th { padding: 10px 12px; }
+.management-trend .trend-chart { height: 175px; }
+.management-filters { gap: 12px; margin-bottom: 14px; }
+.management-secondary { gap: 18px; padding-bottom: 14px; font-size: 11px; }
+.management-scope { margin-top: 4px; }
+.action-section { margin-top: 20px; padding-top: 16px; }
+.management-action.card { padding: 13px 16px; }
+#tab-users .role-guide { gap: 12px; margin-bottom: 14px; }
+#tab-users .role-guide > div { padding: 12px 14px; border-radius: 5px; }
+#tab-users .role-guide span { font-size: 11px; }
+#tab-users .organized-user-list { gap: 12px; }
+#tab-users .user-card { padding: 14px 16px; margin-bottom: 12px; gap: 12px; }
+#tab-users .user-card h3 { margin: 0 0 4px; font-size: 16px; }
+#tab-users .user-avatar { width: 36px; height: 36px; font-size: 12px; }
+#tab-users .user-info p { font-size: 12px; margin: 4px 0 7px; }
+#tab-users .user-badges span { font-size: 10px; padding: 4px 6px; }
+#tab-catalogs .catalog-layout { gap: 16px; margin-bottom: 16px; }
+#tab-catalogs .catalog-card { padding: 17px 18px; }
+#tab-catalogs .catalog-card header { margin-bottom: 15px; }
+#tab-catalogs .catalog-card h3 { margin: 0 0 5px; font-size: 16px; }
+#tab-catalogs .catalog-card header p { font-size: 12px; }
+#tab-catalogs .catalog-add { padding-bottom: 15px; gap: 9px; }
+#tab-catalogs .catalog-list { margin-top: 9px; }
+#tab-catalogs .catalog-list li { padding: 10px 0; font-size: 13px; }
+#tab-catalogs .service-catalog { margin-bottom: 16px !important; }
+#tab-catalogs .cause-form { padding: 15px; margin-bottom: 16px; }
+#tab-catalogs .catalog-search { margin-bottom: 14px; }
+#tab-catalogs .cause-catalog td { padding: 11px 14px; font-size: 12px; }
+#tab-catalogs .cause-catalog th { padding: 10px 14px; }
+#tab-catalogs .cause-catalog td strong { font-size: 13px; }
+#tab-account > .muted { font-size: 12px; margin: 6px 0 16px; }
+#tab-account .account-form { max-width: 540px; }
+#tab-account .account-form h3 { margin: 0 0 12px; }
+#tab-account .account-form label { margin-top: 12px; }
+#tab-account .account-form .btn { margin-top: 6px; }
+@media(min-width:900px) {
+ #form-loading:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; max-width: 940px; }
+ #form-loading > .grid2,#form-loading > button { grid-column: 1/-1; }
+ #form-loading label { margin: 0; }
+ #form-user:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 16px; max-width: 800px; }
+ #form-user > h3,#form-user > button,#form-user > .msg { grid-column: 1/-1; }
+}
+@media(max-width:680px) {
+ main { padding: 16px 12px 30px; }
+ .panel:not(#tab-live) .card { padding: 14px; }
+ .panel:not(#tab-live) .section-heading,.management-heading { align-items: flex-start; gap: 10px; }
+ .panel:not(#tab-live) input,.panel:not(#tab-live) select,.panel:not(#tab-live) textarea { min-height: 44px; font-size: 16px; padding: 10px; }
+ .panel:not(#tab-live) .btn,.panel:not(#tab-live) .btn.big { min-height: 44px; font-size: 13px; padding: 10px 12px; }
+ #tab-shift .number-stepper input,#tab-shift .number-stepper button { min-height: 44px; height: 44px; }
+ #tab-shift .number-stepper button { min-width: 42px; }
+ .insight-metrics { gap: 9px; }
+ .insight-metric { padding: 13px; min-height: 122px; }
+ .insight-metric > strong { font-size: 27px; }
+ .analysis-panel.card { padding: 14px; }
+ .management-trend .trend-chart { height: 145px; }
+ #tab-catalogs .catalog-card { padding: 14px; }
+ #tab-report > .row { padding: 12px; }
+ #form-loading .grid2 { gap: 10px; }
+}
+@media print { main { max-width: none; padding: 0; } }
+#form-shift label:has(input:required,select:required),#form-loading label:has(input:required,select:required),#form-finish label:has(input:required,select:required) { position: relative; }
+#form-shift label:has(input:required,select:required):before,#form-loading label:has(input:required,select:required):before,#form-finish label:has(input:required,select:required):before { content: '*'; float: right; color: #b63b47; font-size: 13px; font-weight: 700; margin-left: 5px; }
