@@ -3,6 +3,19 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {EventEmitter}=require('node:events');
 const {requestLogger,errorInfo}=require('../logger');
+test('Ao vivo omite sucesso rápido e mantém falhas e consultas lentas',()=>{
+  const lines=[],original=console.log,originalError=console.error,clock=process.hrtime.bigint;console.log=console.error=line=>lines.push(JSON.parse(line));
+  let time=0n;process.hrtime.bigint=()=>time;
+  try{
+    for(const [status,ms] of [[200,25],[200,1000],[401,25],[500,25]]){
+      const req={method:'GET',path:'/api/live',params:{},route:{path:'/api/live'}},res=new EventEmitter();
+      res.statusCode=status;res.set=()=>{};res.writableFinished=true;
+      requestLogger(req,res,()=>{});time+=BigInt(ms)*1000000n;res.emit('finish');
+    }
+    assert.deepEqual(lines.map(l=>l.status),[200,401,500]);
+    assert.equal(lines[0].duration_ms,1000);assert.equal(lines[0].level,'warn');
+  }finally{console.log=original;console.error=originalError;process.hrtime.bigint=clock;}
+});
 test('logs registram resultado e contexto sem senhas, cookies e filtros',()=>{
   const lines=[],original=console.log;console.log=line=>lines.push(JSON.parse(line));
   try{

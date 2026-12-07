@@ -30,8 +30,10 @@ function requestLogger(req,res,next){
     if(completed)return;completed=true;
     if(req.path==='/api/health'&&res.statusCode<400&&!aborted)return;
     const status=aborted?499:res.statusCode;
-    write(status>=500?'error':status>=400?'warn':'info',aborted?'http.aborted':'http.request',{
-      ...requestContext(req),status,duration_ms:Math.round(Number(process.hrtime.bigint()-start)/1e6),
+    const duration_ms=Math.round(Number(process.hrtime.bigint()-start)/1e6);
+    if(req.method==='GET'&&req.path==='/api/live'&&status>=200&&status<300&&duration_ms<1000)return;
+    write(status>=500?'error':status>=400||duration_ms>=1000?'warn':'info',aborted?'http.aborted':'http.request',{
+      ...requestContext(req),status,duration_ms,
       outcome:status<400?'success':'failure'});
   }
   res.once('finish',()=>finish(false));res.once('close',()=>finish(!res.writableFinished));next();

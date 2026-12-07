@@ -62,6 +62,8 @@ Procure `http.error` para falhas internas, `database.connect_failed` ou
 erro e `database.slow_query` para consultas com duração a partir de um segundo.
 `http.request` registra também respostas 400/401/403/500. `server.ready` confirma
 a inicialização. Health checks bem sucedidos são omitidos para reduzir ruído.
+As consultas GET ao Ao vivo (`/api/live`) com sucesso em menos de um segundo
+também são omitidas. Falhas, interrupções e consultas lentas continuam no log.
 
 Corpos das requisições, filtros da URL, senhas, cookies e parâmetros SQL não são
 registrados. Erros incluem tipo, código e localização no código, sem as mensagens
