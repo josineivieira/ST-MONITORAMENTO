@@ -15,7 +15,11 @@
 <link rel="stylesheet" href="screen-builder.css?v=36">
 </head>
 <body>
-<section id="auth-screen" class="auth-screen">
+<section id="startup-screen" class="auth-screen" role="status" aria-live="polite">
+  <div class="auth-brand"><img src="assets/st-logo.png" alt="ST Serviços de Logística" width="126" height="90"><span>Carregando sua operação…</span></div>
+  <p>Preparando os dados do sistema. Aguarde um instante.</p>
+</section>
+<section id="auth-screen" class="auth-screen" hidden>
   <div class="auth-brand"><img src="assets/st-logo.png" alt="ST Serviços de Logística" width="126" height="90"><span>Relatório Diário de Acompanhamento Operacional</span></div>
   <div class="auth-card">
     <span class="eyebrow">CONTROLE DE CARREGAMENTO</span>
@@ -238,7 +242,7 @@
 </div>
 <div id="toast" role="status" class="toast" hidden></div>
 <div id="admin-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title" hidden><form id="admin-modal-form" class="modal-card admin-modal-card"><div class="row between"><h3 id="admin-modal-title"></h3><button id="admin-modal-close" type="button" aria-label="Fechar edi??o">Fechar</button></div><div id="admin-modal-fields"></div><p id="admin-modal-msg" class="msg err" role="alert"></p><button id="admin-modal-submit" type="submit" class="btn primary">Salvar alterações</button></form></div>
-<script src="app.js?v=32"></script>
+<script src="app.js?v=38"></script>
 <script src="share-report.js?v=20"></script>
 <script src="management.js?v=19"></script>
 <script src="live.js?v=31"></script>

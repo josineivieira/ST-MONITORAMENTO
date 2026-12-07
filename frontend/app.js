@@ -39,7 +39,8 @@ window.addEventListener('unhandledrejection',e=>{toast(e.reason?.message || 'Nã
 
 document.querySelectorAll('#form-shift,#form-loading,#form-finish').forEach(form=>form.addEventListener('invalid',e=>{const details=e.target.closest('details');if(details)details.open=true;},true));
 // ---------- relógio ----------
-setInterval(() => { $('#clock').textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }, 1000);
+function updateClock(){ $('#clock').textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+updateClock();setInterval(updateClock,1000);
 
 // ---------- abas ----------
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
@@ -458,13 +459,14 @@ $('#operation-context').addEventListener('click',e=>{if(!e.target.closest('#oper
 // Os botões de +/− também revalidam a capacidade.
 $('#l-people').parentElement.addEventListener('click',()=>queueMicrotask(updateCapacity));
 function showAuth(setup=false,canSetup=true){
+  $('#startup-screen').hidden=true;
   setupRequired=setup;
   $('#workspace').hidden=true;$('#auth-screen').hidden=false;
   $('#auth-title').textContent=setup?'Crie sua conta de gestor':'Acesse sua operação';
   $('#auth-description').textContent=setup?'Primeiro acesso: cadastre o gestor responsável. Depois, cadastre os acessos da equipe. Cada conferente abre seu próprio turno.':'Entre para acompanhar os carregamentos, registrar a equipe e analisar os resultados.';
   $('#auth-name-label').hidden=!setup;$('#auth-name').required=setup;
   $('#auth-confirm-label').hidden=!setup;$('#auth-confirm').required=setup;
-  $('#auth-password').minLength=setup?10:1;$('#auth-password').autocomplete=setup?'new-password':'current-password';
+  $('#auth-password').minLength=setup?5:1;$('#auth-password').autocomplete=setup?'new-password':'current-password';
   $('#auth-submit').textContent=setup?'Criar conta de gestor':'Entrar';$('#auth-submit').disabled=setup&&!canSetup;
   if(setup&&!canSetup)$('#auth-msg').textContent='Crie o primeiro gestor no computador do servidor, acessando localhost:3000.';
 }
@@ -483,6 +485,8 @@ function lockWorkspace(){
   $('#form-auth').reset();showAuth();
 }
 async function unlockWorkspace(session){
+  $('#startup-screen').hidden=false;$('#auth-screen').hidden=true;$('#workspace').hidden=true;
+  try{
   authUser=session.user;csrfToken=session.csrf;document.body.dataset.role=authUser.role;
   for(const id of ['f-start','f-end','f-meta'])$('#'+id).required=authUser.role==='conferente';
   $('#f-meta').min=authUser.role==='conferente'?'1':'0';
@@ -495,13 +499,17 @@ async function unlockWorkspace(session){
   $('#shifts-description').textContent=authUser.role==='gestor'?'Acompanhe os turnos abertos por cada conferente e os resultados da equipe.':'Abra seu turno e informe o efetivo da equipe.';
   $('#account-identity').textContent=`${authUser.name} • usuário ${authUser.username} • ${authUser.role}`;
   $('#auth-password').value='';$('#auth-confirm').value='';$('#auth-msg').textContent='';
-  $('#auth-screen').hidden=true;$('#workspace').hidden=false;
+  const initialTab=authUser.role==='conferente'?'conferente':'live';
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===initialTab));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+initialTab));
   $('#f-date').value=todayISO();$('#shifts-date').value=todayISO();$('#r-date').value=todayISO();$('#users-search').value='';$('#users-role').value='';$('#users-status').value='active';$('#shifts-status').value='open';$('#shifts-conferente').value='';focusShiftId='';
   $('#nav-operation-label').textContent=authUser.role==='gestor'?'Acompanhamento':'Operação';
   await loadCatalogs();$('#shifts-unit').innerHTML='<option value="">Todas</option>'+catalogs.units.map(u=>`<option>${esc(u)}</option>`).join('');await loadLive();if(authUser.role==='conferente')await loadShifts();
-  document.querySelector(`[data-tab="${authUser.role==='conferente'?'conferente':'live'}"]`).click();
+  if(!authUser||authUser.id!==session.user.id)return;
   clearInterval(pollTimer);pollTimer=setInterval(()=>{if(authUser)loadLive();},15000);
   try{const preferences=await api('/api/preferences');window.applyPreferences?.(preferences);if(authUser?.role==='gestor')await window.refreshScreensMenu?.();}catch(err){toast(err.message,true);}
+  if(authUser?.id===session.user.id){updateClock();$('#workspace').hidden=false;}
+  }catch(err){showAuth();throw err;}finally{$('#startup-screen').hidden=true;}
 }
 $('#form-auth').addEventListener('submit',async e=>{
   e.preventDefault();const b=$('#auth-submit');b.disabled=true;$('#auth-msg').textContent='';
@@ -537,4 +545,4 @@ $('#form-password').addEventListener('submit',async e=>{
   try{if($('#password-new').value!==$('#password-confirm').value)throw new Error('As senhas não coincidem.');await api('/api/auth/password',{method:'POST',body:JSON.stringify({current:$('#password-current').value,password:$('#password-new').value})});$('#form-password').reset();msg.className='msg ok';msg.textContent='Senha alterada. As outras sessões foram encerradas.';}
   catch(err){msg.className='msg err';msg.textContent=err.message;}finally{e.submitter.disabled=false;}
 });
-(async()=>{try{const session=await api('/api/auth/status');if(session.user)await unlockWorkspace(session);else showAuth(session.setupRequired,session.canSetup);}catch(err){$('#auth-msg').textContent='Não foi possível conectar ao servidor. Atualize a página para tentar novamente.';}})();
+(async()=>{try{const session=await api('/api/auth/status');if(session.user)await unlockWorkspace(session);else showAuth(session.setupRequired,session.canSetup);}catch(err){showAuth();$('#auth-msg').textContent='Não foi possível conectar ao servidor. Atualize a página para tentar novamente.';}})();
