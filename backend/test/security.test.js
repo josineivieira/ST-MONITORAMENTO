@@ -10,11 +10,12 @@ const { DatabaseSync } = require('node:sqlite');
 
 test('login, permissões, sessões e travas de operação no servidor', async t => {
   const dbPath = path.join(mkdtempSync(path.join(tmpdir(), 'rdao-security-')), 'test.db');
-  const child = spawn(process.execPath, ['server.js'], { cwd: path.join(__dirname,'..'), env: { ...process.env, PORT: '0', DB_PATH: dbPath }, stdio: ['ignore','pipe','pipe'] });
+  const pg=process.env.TEST_USE_POSTGRES==='true';
+  const child = spawn(process.execPath, ['server.js'], { cwd: path.join(__dirname,'..'), env: { ...process.env, DATABASE_URL:pg?process.env.DATABASE_URL:'', RENDER:'', ADMIN_USERNAME:'', ADMIN_PASSWORD:'', PORT: '0', DB_PATH: dbPath }, stdio: ['ignore','pipe','pipe'] });
   t.after(async()=>{ if(child.exitCode === null) { child.kill(); await once(child,'exit'); } });
   const base = await new Promise((resolve,reject)=>{
     let output='',errors='';
-    const timer=setTimeout(()=>reject(new Error('Servidor não iniciou: '+errors)),10000);
+    const timer=setTimeout(()=>reject(new Error('Servidor não iniciou: '+errors)),60000);
     child.stderr.on('data',d=>{errors+=d;});
     child.stdout.on('data',d=>{output+=d;const match=output.match(/http:\/\/localhost:\d+/);if(match){clearTimeout(timer);resolve(match[0]);}});
     child.once('exit',code=>{clearTimeout(timer);reject(new Error('Servidor encerrou: '+code+' '+errors));});
@@ -275,7 +276,7 @@ test('login, permissões, sessões e travas de operação no servidor', async t 
   assert.equal((await request('/api/auth/login','POST',{username:'conferente',password:'NovaSenhaForte123!'},operator)).status,200);
   assert.equal((await request('/api/users/'+user.data.id,'PUT',{active:false},admin)).status,200);
   assert.equal((await request('/api/live','GET',undefined,operator)).status,401);
-  const db=new DatabaseSync(dbPath);
+  const db=pg?require('../database').open(dbPath):new DatabaseSync(dbPath);
   const stored=db.prepare('SELECT password_hash FROM users WHERE username=?').get('gestor');
   assert.ok(!stored.password_hash.includes(password));assert.equal(stored.password_hash.split(':')[1].length,128);
   assert.ok(db.prepare('SELECT COUNT(*) n FROM audit_log').get().n>0);

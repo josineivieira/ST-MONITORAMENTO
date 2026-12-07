@@ -1,6 +1,7 @@
 {
   "dependencies": {
-    "express": "^4.19.2"
+    "express": "^4.19.2",
+    "pg": "^8.23.1"
   },
   "description": "ST Logística — Controle de Carregamento em Tempo Real (RDAO). Backend Node + Express + SQLite.",
   "engines": {

@@ -26,18 +26,21 @@
 const fs = require('fs');
 const path = require('path');
 const express = require('express');
-const { DatabaseSync } = require('node:sqlite');
+const database = require('./database');
 
 const PORT = process.env.PORT || 3000;
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'rdao.db');
 
 const app = express();
+if(process.env.RENDER==='true')app.set('trust proxy',1);
 app.disable("x-powered-by");
 app.use((_req,res,next)=>{res.set("X-Content-Type-Options","nosniff");res.set("X-Frame-Options","DENY");res.set("Referrer-Policy","same-origin");next();});
 app.use(express.json({ limit: '1mb' }));
 
 // --- Banco ---------------------------------------------------------------
-const db = new DatabaseSync(DB_PATH);
+if(process.env.RENDER==='true'&&!process.env.DATABASE_URL)throw new Error('Configure DATABASE_URL no Render antes de iniciar o sistema.');
+const db = database.open(DB_PATH);
+if(process.env.DATABASE_URL){db.exec('BEGIN');db.prepare('SELECT pg_advisory_xact_lock(7241901)').get();}
 db.exec('PRAGMA foreign_keys = ON');
 const schemaSource=fs.readFileSync(path.join(__dirname,'schema.sql'),'utf8');
 const catalogsInitialized=!!db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='catalog_items'").get();
@@ -53,6 +56,7 @@ if (!db.prepare('PRAGMA table_info(loadings)').all().some(c => c.name === 'crew_
 // Service names are stored on each operation to preserve its identification.
 const servicesInitialized=!!db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='service_types'").get();
 db.exec('CREATE TABLE IF NOT EXISTS service_types (name TEXT PRIMARY KEY COLLATE NOCASE)');
+if(process.env.DATABASE_URL)db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_service_types_name ON service_types(lower(name))');
 if(!servicesInitialized)db.exec("INSERT INTO service_types(name) VALUES ('Ovação'),('Desova')");
 if(!db.prepare('PRAGMA table_info(loadings)').all().some(c=>c.name==='service_type'))db.exec("ALTER TABLE loadings ADD COLUMN service_type TEXT NOT NULL DEFAULT 'Ovação'");
 
@@ -453,9 +457,10 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: 'Erro interno do servidor.' });
 });
 
+if(process.env.DATABASE_URL)db.exec('COMMIT');
 const server = app.listen(PORT, () => {
   console.log(`RDAO Tempo Real rodando em http://localhost:${server.address().port}`);
-  console.log(`Banco SQLite: ${DB_PATH}`);
+  console.log(process.env.DATABASE_URL?'Banco PostgreSQL conectado.':`Banco SQLite: ${DB_PATH}`);
 });
 
 module.exports = app;

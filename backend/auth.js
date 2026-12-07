@@ -27,6 +27,14 @@ module.exports = function installAuth(app, db) {
     id INTEGER PRIMARY KEY, user_id INTEGER REFERENCES users(id), method TEXT NOT NULL,
     path TEXT NOT NULL, status INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);`);
   const q = sql => db.prepare(sql);
+  if(!q('SELECT id FROM users LIMIT 1').get()&&process.env.ADMIN_USERNAME){
+    const initial={name:process.env.ADMIN_NAME||'Gestor',username:process.env.ADMIN_USERNAME,password:process.env.ADMIN_PASSWORD};
+    if(!validateUser(initial))throw new Error('Confira ADMIN_NAME, ADMIN_USERNAME e ADMIN_PASSWORD (senha de 10 a 128 caracteres).');
+    const salt=crypto.randomBytes(16).toString('hex');
+    const hash=`${salt}:${crypto.scryptSync(initial.password,salt,64).toString('hex')}`;
+    q("INSERT INTO users(name,username,password_hash,role) VALUES (?,?,?,'gestor')").run(initial.name.trim(),initial.username.toLowerCase(),hash);
+    console.log('Primeiro gestor criado pelas variáveis de ambiente.');
+  }
   const attempts = new Map();
   const maxAge = 12 * 60 * 60 * 1000;
   const cookie = req => `Path=/; HttpOnly; SameSite=Strict${req.secure || process.env.COOKIE_SECURE === 'true' ? '; Secure' : ''}`;
