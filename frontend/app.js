@@ -25,7 +25,11 @@ function operationStatus(operation){
 }
 const fmtDur = (min) => {const m=Math.max(0,Math.round(min));return `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;};
 const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const hm = (iso) => (iso ? iso.slice(11, 16) : '--:--');
+const hm = iso => {
+  if(!iso)return '--:--';
+  const instant=new Date(iso);
+  return Number.isFinite(instant.getTime())?instant.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}):'--:--';
+};
 
 let catalogs = null;
 let stopTarget = null;   // loading id da parada em aberto no modal

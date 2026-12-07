@@ -71,12 +71,7 @@ const LABOR_CODES = ['18', '19', '20', '21']; // grupo Mão de obra (escopo)
 const UNKNOWN_CODES = ['24'];                  // causa não identificada
 
 const q = (sql) => db.prepare(sql);
-const nowISO = () => {
-  const d = new Date();
-  const p = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
-};
-const today = () => nowISO().slice(0, 10);
+const {nowISO,today}=require('./time');
 const minutesBetween = (a, b) => Math.max(0, Math.round((new Date(b) - new Date(a)) / 60000));
 const fmtHHMM = (min) => { const m=Math.max(0,Math.round(min)); return `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`; };
 

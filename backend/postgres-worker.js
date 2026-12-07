@@ -3,6 +3,7 @@ const {parentPort,workerData}=require('node:worker_threads');
 const {Client,types}=require('pg');
 const {translate,splitStatements}=require('./postgres-sql');
 const logger=require('./logger');
+const {normalizeDatabaseRow}=require('./time');
 types.setTypeParser(20,value=>{const n=Number(value);if(!Number.isSafeInteger(n))throw new Error('Número fora do limite seguro.');return n;});
 types.setTypeParser(1700,Number);
 let client,failure;
@@ -28,6 +29,7 @@ parentPort.on('message',async ({sql,args,mode,signal,buffer})=>{
       const insert=statement.match(/^INSERT INTO (\w+)/i);
       if(mode==='run'&&insert&&!['sessions','shift_conferentes','service_types','causes'].includes(insert[1]))statement+=' RETURNING id';
       const result=await client.query(statement,args);
+      result.rows=result.rows.map(normalizeDatabaseRow);
       response={value:mode==='get'?result.rows[0]??null:mode==='all'?result.rows:{changes:result.rowCount,lastInsertRowid:result.rows[0]?.id??0}};
     }
   }catch(error){

@@ -104,7 +104,7 @@ module.exports=function installSettings(app,db,{nowISO,assignments}){
     const l=q('SELECT * FROM loadings WHERE id=?').get(st.loading_id);if(!q('SELECT code FROM causes WHERE code=?').get(b.cause_code)||!integer(b.people_affected,1)||b.people_affected>l.people||!integer(b.duration_min)||!text(b.reason,500))throw error(400,'Confira causa, pessoas, duração e motivo.');
     const end=new Date(new Date(st.started_at).getTime()+b.duration_min*60000);if(!Number.isFinite(end.getTime())||end.getTime()>Date.now()+60000||(l.finished_at&&end>new Date(l.finished_at)))throw error(400,'A duração supera o fim da operação ou o horário atual.');
     if(q('SELECT * FROM stoppages WHERE loading_id=? AND id<>?').all(l.id,st.id).some(other=>new Date(st.started_at)<new Date(other.ended_at||nowISO())&&new Date(other.started_at)<end))throw error(409,'A duração informada sobrepõe outra parada da mesma operação.');
-    const pad=n=>String(n).padStart(2,'0'),ended=`${end.getFullYear()}-${pad(end.getMonth()+1)}-${pad(end.getDate())}T${pad(end.getHours())}:${pad(end.getMinutes())}:${pad(end.getSeconds())}`;
+    const ended=end.toISOString();
     q('UPDATE stoppages SET cause_code=?,people_affected=?,duration_min=?,ended_at=? WHERE id=?').run(b.cause_code,b.people_affected,b.duration_min,ended,st.id);audit(req,'stoppage',st.id,'update',st,q('SELECT * FROM stoppages WHERE id=?').get(st.id));
   }));
   route('get','/shifts',req=>{
