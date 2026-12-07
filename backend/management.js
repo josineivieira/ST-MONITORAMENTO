@@ -91,6 +91,18 @@ module.exports=function installManagement(app,db){
     return {...result,filters:{from,to,unit,client,shift},previous:{from:previousFrom,to:previousTo,...previous.totals},trend,units:groups('unit'),clients:groups('client'),shifts:groups('shift'),alerts,priorities:result.pareto.filter(c=>c.priority).slice(0,5).map(c=>({...c,suggestion:suggestions[c.group]||suggestions.Outras})),generated_at:new Date().toISOString()};
   }
   app.get('/api/management',manager,(req,res)=>{try{res.json(report(req.query));}catch(e){if(/período|Filtro/.test(e.message))return res.status(400).json({error:e.message});throw e;}});
+  app.get('/api/management.xlsx',manager,async(req,res,next)=>{
+    try{
+      const data=report(req.query);
+      const units=new Set(data.units.map(u=>u.name));
+      const actions=q('SELECT * FROM management_actions ORDER BY due_date,id').all().filter(a=>!a.unit||(!data.filters.unit&&!data.filters.client)||units.has(a.unit)||a.unit===data.filters.unit);
+      const {buildManagementWorkbook}=require('./management-excel');
+      const buffer=await buildManagementWorkbook(data,actions).xlsx.writeBuffer();
+      res.set('Content-Type','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      res.set('Content-Disposition',`attachment; filename="st-gerencial-${data.filters.from}-${data.filters.to}.xlsx"`);
+      res.send(Buffer.from(buffer));
+    }catch(err){if(/período|Filtro/.test(err.message))return res.status(400).json({error:err.message});next(err);}
+  });
   app.get('/api/actions',manager,(req,res)=>{
     const rows=q('SELECT a.*,u.name AS created_by_name FROM management_actions a JOIN users u ON u.id=a.created_by ORDER BY CASE WHEN a.status=\'done\' THEN 1 ELSE 0 END,a.due_date,a.id DESC').all();
     res.json(rows.filter(a=>!req.query.unit||a.unit===req.query.unit||a.unit===''));

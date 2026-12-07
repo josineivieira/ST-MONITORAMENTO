@@ -167,6 +167,16 @@ test('login, permissões, sessões e travas de operação no servidor', async t 
   assert.equal((await request(`/api/report?date=${date}&client=TCL%20SEMP&unit=CD%20HINES`,'GET',undefined,admin)).data.vehicles_done,0);
   assert.equal((await request(`/api/report?date=${date}&client=EMPRESA%20TESTE`,'GET',undefined,admin)).data.vehicles_done,1);
   assert.equal((await request(`/api/report?date=${date}&unit=CD%20HINES`,'GET',undefined,admin)).data.vehicles_done,1);
+  const excelQuery=`/api/management.xlsx?from=${date}&to=${date}&client=EMPRESA%20TESTE&unit=CD%20HINES`;
+  assert.equal((await request(excelQuery,'GET',undefined,operator)).status,403);
+  assert.equal((await request('/api/management.xlsx?from=invalido','GET',undefined,admin)).status,400);
+  const excelResponse=await fetch(base+excelQuery,{headers:{Cookie:admin.cookie}});
+  assert.equal(excelResponse.status,200);assert.match(excelResponse.headers.get('content-type'),/spreadsheetml/);
+  assert.match(excelResponse.headers.get('content-disposition'),/\.xlsx/);
+  const exported=new (require('exceljs').Workbook)();await exported.xlsx.load(Buffer.from(await excelResponse.arrayBuffer()));
+  assert.equal(exported.getWorksheet('Resumo').getCell('B10').value,scoped.vehicles_done);
+  assert.equal(exported.getWorksheet('Unidades').getCell('B10').value,'CD HINES');
+  assert.equal(exported.getWorksheet('Unidades').getCell('B11').value,null);
   assert.equal((await request(`/api/report?date=${date}&client[a]=b`,'GET',undefined,admin)).status,400);
   const management=await request(`/api/management?from=${date}&to=${date}&unit=ARCON`,'GET',undefined,admin);
   assert.equal(management.status,200);assert.equal(management.data.totals.done,1);assert.equal(management.data.trend.length,1);

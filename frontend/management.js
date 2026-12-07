@@ -78,11 +78,20 @@
     const select=e.target.closest('[data-action-status]');if(!select)return;select.disabled=true;
     try{await api('/api/actions/'+select.dataset.actionStatus,{method:'PUT',body:JSON.stringify({status:select.value})});await loadActions(current?.filters.unit||'');toast('Status atualizado.');}catch(err){toast(err.message,true);await loadActions(current?.filters.unit||'');}
   });
-  function csvCell(value){let v=typeof value==='number'?String(value).replace('.',','):String(value??'');if(typeof value==='string'&&/^[\s]*[=+@\-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}
-  $m('#mg-csv').addEventListener('click',()=>{
+  $m('#mg-excel').addEventListener('click',async()=>{
     if(!current){toast('Aplique os filtros antes de exportar.',true);return;}
-    const r=current,t=r.totals,rows=[['RELATÓRIO DIÁRIO DE ACOMPANHAMENTO OPERACIONAL - GERENCIAL'],['De',r.filters.from,'Ate',r.filters.to],['Unidade',r.filters.unit||'Todas','Cliente',r.filters.client||'Todos','Turno',r.filters.shift||'Todos'],[],['Indicador','Valor','Unidade'],['Veiculos concluidos',t.done,'veiculos'],['Meta',t.meta,'veiculos'],['Meta atingida',t.attainment,'%'],['Tempo parado',t.stopped_minutes,'min'],['Paradas encerradas',t.stoppages,'ocorrencias'],['Impacto na equipe',minutePeople(t),'min-pessoa'],['Equipe presente (soma dos turnos)',t.present,'pessoas por turno'],['Equipe prevista (soma dos turnos)',t.planned,'pessoas por turno'],['Faltas por funcao',t.absences,'pessoas por turno'],['Produtos movimentados',t.products,'produtos'],['Tempo medio de conclusao',t.cycle_minutes,'min'],['Capacidade da jornada completa',t.hh_available*60,'min-pessoa'],['Perda sobre capacidade',t.loss_rate,'%'],[],['PERIODO ANTERIOR',r.previous.from,r.previous.to],['Veiculos concluidos',r.previous.done],['Tempo parado (min)',r.previous.stopped_minutes],[],['UNIDADES'],['Unidade','Concluidos','Meta','Meta atingida (%)','Tempo parado (min)','Impacto na equipe (min-pessoa)'],...r.units.map(x=>[x.name,x.done,x.meta,x.attainment,x.stopped_minutes,minutePeople(x)]),[],['SERVICOS'],['Servico','Operacoes','Concluidas','Ativas','Produtos','Tempo parado (min)'],...(r.services||[]).map(x=>[x.name,x.total,x.done,x.active,x.products,x.stopped_minutes]),[],['CAUSAS'],['Codigo','Causa','Ocorrencias','Tempo parado (min)','Impacto na equipe (min-pessoa)'],...[...r.pareto].sort((a,b)=>b.minutes-a.minutes).map(c=>[c.code,c.label,c.count,c.minutes,c.people_minutes??c.hh*60]),[],['EVOLUCAO'],['Data','Turnos','Concluidos','Meta','Tempo parado (min)'],...r.trend.map(d=>[d.date,d.shifts,d.done,d.meta,d.stopped_minutes]),[],['TURNOS'],['Turno','Concluidos','Meta','Tempo parado (min)'],...r.shifts.map(x=>[x.name,x.done,x.meta,x.stopped_minutes]),[],['CLIENTES'],['Cliente','Concluidos','Meta','Tempo parado (min)'],...r.clients.map(x=>[x.name,x.done,x.meta,x.stopped_minutes]),[],['PLANO DE ACAO'],['Acao','Responsavel','Prazo','Status','Unidade','Causa','Observacoes'],...actionRows.map(a=>[a.title,a.owner,a.due_date,a.status,a.unit,a.cause_code,a.notes]),[],['AVISOS'],...r.alerts.map(a=>[a.text]),[],['Leitura dos tempos','Tempo parado soma as paradas encerradas por veiculo, inclusive simultaneas. Impacto na equipe = minutos x pessoas afetadas.']];
-    const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(row=>row.map(csvCell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=`st-gerencial-${r.filters.from}-${r.filters.to}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    const button=$m('#mg-excel'),userId=authUser?.id,filters={...current.filters};
+    button.disabled=true;button.textContent='Preparando Excel…';
+    try{
+      const response=await fetch('/api/management.xlsx?'+new URLSearchParams(filters),{headers:{Accept:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}});
+      if(response.status===401)lockWorkspace();
+      if(!response.ok){const error=await response.json().catch(()=>({}));throw new Error(error.error||'Não foi possível exportar o Excel.');}
+      const blob=await response.blob();
+      if(authUser?.id!==userId)return;
+      const url=URL.createObjectURL(blob),link=document.createElement('a');
+      link.href=url;link.download='st-gerencial-'+filters.from+'-'+filters.to+'.xlsx';document.body.append(link);link.click();link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Excel preparado para download.');
+    }catch(err){toast(err.message,true);}finally{button.disabled=false;button.textContent='Exportar Excel';}
   });
   $m('#mg-summary').addEventListener('click',()=>{
     if(!current){toast('Aplique os filtros antes de gerar o resumo.',true);return;}
