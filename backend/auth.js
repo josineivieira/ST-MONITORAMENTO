@@ -39,6 +39,7 @@ module.exports = function installAuth(app, db) {
   const maxAge = 12 * 60 * 60 * 1000;
   const cookie = req => `Path=/; HttpOnly; SameSite=Strict${req.secure || process.env.COOKIE_SECURE === 'true' ? '; Secure' : ''}`;
   function startSession(req, res, user) {
+    req.logUser={id:user.id,role:user.role};
     q('DELETE FROM sessions WHERE expires_at < ?').run(Date.now());
     const token = crypto.randomBytes(32).toString('hex');
     const csrf = crypto.randomBytes(32).toString('hex');
@@ -68,7 +69,10 @@ module.exports = function installAuth(app, db) {
     }
     if (req.user && !['GET','HEAD','OPTIONS'].includes(req.method)) {
       if (req.get('X-CSRF-Token') !== req.session.csrf) return res.status(403).json({ error: 'Sessão inválida. Atualize a página e tente novamente.' });
-      res.once('finish', () => q('INSERT INTO audit_log(user_id,method,path,status) VALUES (?,?,?,?)').run(req.user.id,req.method,req.originalUrl.split('?')[0],res.statusCode));
+      res.once('finish', () => {
+        try{q('INSERT INTO audit_log(user_id,method,path,status) VALUES (?,?,?,?)').run(req.user.id,req.method,req.originalUrl.split('?')[0],res.statusCode);}
+        catch(err){const logger=require('./logger');logger.write('error','audit.write_failed',{...logger.requestContext(req),...logger.errorInfo(err)});}
+      });
     }
     next();
   });

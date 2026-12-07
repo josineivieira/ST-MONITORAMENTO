@@ -27,6 +27,8 @@ const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const database = require('./database');
+const logger = require('./logger');
+process.on('uncaughtExceptionMonitor',err=>logger.write('error','process.uncaught',logger.errorInfo(err)));
 
 const PORT = process.env.PORT || 3000;
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'rdao.db');
@@ -34,6 +36,7 @@ const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'rdao.db');
 const app = express();
 if(process.env.RENDER==='true')app.set('trust proxy',1);
 app.disable("x-powered-by");
+app.use((req,res,next)=>req.path.startsWith('/api/')?logger.requestLogger(req,res,next):next());
 app.use((_req,res,next)=>{res.set("X-Content-Type-Options","nosniff");res.set("X-Frame-Options","DENY");res.set("Referrer-Policy","same-origin");next();});
 app.use(express.json({ limit: '1mb' }));
 
@@ -453,7 +456,7 @@ app.use(express.static(path.join(__dirname, '..', 'frontend')));
 app.use((err, _req, res, _next) => {
   if (err.type === "entity.parse.failed") return res.status(400).json({error:"JSON inválido."});
   if (err.type === "entity.too.large") return res.status(413).json({error:"Corpo da requisição acima de 1 MB."});
-  console.error(err);
+  logger.write('error','http.error',{...logger.requestContext(_req),...logger.errorInfo(err)});
   res.status(500).json({ error: 'Erro interno do servidor.' });
 });
 
@@ -461,6 +464,7 @@ if(process.env.DATABASE_URL)db.exec('COMMIT');
 const server = app.listen(PORT, () => {
   console.log(`RDAO Tempo Real rodando em http://localhost:${server.address().port}`);
   console.log(process.env.DATABASE_URL?'Banco PostgreSQL conectado.':`Banco SQLite: ${DB_PATH}`);
+  logger.write('info','server.ready',{port:server.address().port,database:process.env.DATABASE_URL?'postgresql':'sqlite'});
 });
 
 module.exports = app;

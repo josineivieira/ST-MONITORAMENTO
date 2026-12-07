@@ -48,3 +48,22 @@ de certificado; conexões internas seguem as opções da URL fornecida pelo Rend
 Após o push, acompanhe o deploy e confira nos logs `Banco PostgreSQL conectado.`.
 Entre com o gestor definido nas variáveis e confira os cadastros antes de iniciar
 as operações de produção.
+
+## Logs do servidor
+
+Em **Web Service → Logs**, cada requisição da API gera uma linha JSON com horário
+UTC, `request_id`, método, rota, usuário identificado, resultado e `duration_ms`.
+O mesmo identificador é retornado no cabeçalho `X-Request-Id`. O campo `action`
+identifica login, início e fim de operação e de parada; outras gravações aparecem
+como `record.change`, acompanhadas do método e da rota.
+
+Procure `http.error` para falhas internas, `database.connect_failed` ou
+`database.disconnected` para conexão, `database.query_failed` para consultas com
+erro e `database.slow_query` para consultas com duração a partir de um segundo.
+`http.request` registra também respostas 400/401/403/500. `server.ready` confirma
+a inicialização. Health checks bem sucedidos são omitidos para reduzir ruído.
+
+Corpos das requisições, filtros da URL, senhas, cookies e parâmetros SQL não são
+registrados. Erros incluem tipo, código e localização no código, sem as mensagens
+brutas que poderiam conter valores enviados. Logs novos aparecem somente após o
+deploy desta versão; não recuperam ações anteriores e não enviam alertas automáticos.
