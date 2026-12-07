@@ -45,7 +45,7 @@
 <nav class="tabs" aria-label="Áreas do sistema">
   <div class="nav-group"><span id="nav-operation-label">Operação</span><div><button class="tab active" data-tab="live" data-gestor>Ao vivo</button><button class="tab" data-conferente data-tab="conferente">Operação</button><button class="tab" data-conferente data-tab="shift" id="shift-tab-label">Turnos</button></div></div>
   <div class="nav-group" data-gestor><span>Análise</span><div><button class="tab" data-tab="report" data-gestor>Relatório diário</button><button class="tab" data-tab="management" data-gestor>Gerencial</button></div></div>
-  <div class="nav-group"><span>Equipe e acesso</span><div><button class="tab" data-tab="users" data-gestor>Equipe e acessos</button><button class="tab" data-tab="catalogs" data-gestor>Cadastros</button><button class="tab" data-tab="administration" data-gestor>Administração</button><button class="tab" data-tab="settings" data-gestor>Configurações</button><button class="tab" data-tab="custom" data-gestor hidden>Telas</button><button class="tab" data-tab="account">Minha conta</button></div></div>
+  <div class="nav-group"><span>Administração e conta</span><div><button class="tab" data-tab="administration" data-gestor>Administração</button><button class="tab" data-tab="settings" data-gestor>Configurações</button><button class="tab" data-tab="custom" data-gestor hidden>Telas</button><button class="tab" data-tab="account">Minha conta</button></div></div>
 </nav></div>
 
 <main>
@@ -66,7 +66,7 @@
 
   <!-- ============ ABRIR TURNO ============ -->
   <section id="tab-shift" class="panel" data-conferente>
-    <div class="section-heading"><div><h2 id="shifts-heading">Organização dos turnos</h2><p id="shifts-description" class="muted">Defina os turnos, vincule os conferentes e acompanhe o efetivo. Os acessos são cadastrados em Equipe e acessos.</p></div><button id="toggle-shift" class="btn primary" aria-expanded="false">＋ Novo turno</button></div>
+    <div class="section-heading"><div><h2 id="shifts-heading">Organização dos turnos</h2><p id="shifts-description" class="muted">Defina os turnos, vincule os conferentes e acompanhe o efetivo. Os acessos são cadastrados em Administração → Acessos e senhas.</p></div><button id="toggle-shift" class="btn primary" aria-expanded="false">＋ Novo turno</button></div>
     <div class="card organized-filters"><label>Data<input type="date" id="shifts-date"></label><label>Unidade<select id="shifts-unit"><option value="">Todas</option></select></label><label>Situação<select id="shifts-status"><option value="open">Abertos</option><option value="closed">Encerrados</option><option value="">Todos</option></select></label><label data-gestor>Conferente vinculado<select id="shifts-conferente"><option value="">Todos</option></select></label></div><div id="shifts-overview" class="organization-stats"></div>
     <form id="form-shift" class="card shift-opening" hidden><h3>Dados do turno</h3><p class="muted">Preencha a unidade, o cliente e o turno.</p><div class="shift-basics">
       <label>Data <input type="date" id="f-date" required></label>
